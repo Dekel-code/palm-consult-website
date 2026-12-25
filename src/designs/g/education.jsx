@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { levels } from './blocks';
 import { EXHIBITS } from './exhibits';
 import { GUIDES, STATEMENTS, pathOf } from './guides';
-import { Arrow, Ask, Columns, Crumbs, Next, Picture, Section } from './parts';
+import { Arrow, Ask, Columns, Crumbs, Next, Picture, Section, Title, rich } from './parts';
 
 // The five guides as a ruled list. onPick tells the page which one the reader is looking at.
 export const GuideList = ({ picked, onPick }) => (
@@ -41,7 +41,7 @@ function SelfCheck() {
   return (
     <Section ground="paper" className="check">
       <div className="check-form">
-        <h2>Where should you start?</h2>
+        <Title>Where should *you* start?</Title>
         <p className="lead">
           Read each statement and choose the answer that fits your business today. Your answers stay
           on this page. Nothing is saved or sent.
@@ -118,8 +118,8 @@ function SelfCheck() {
 
 const TOGETHER = [
   ['Read a guide', 'Each one explains the idea, works through an example and suggests a first step.'],
-  ['Build your knowledge', 'As a partner, you have the full training library with more than 200 recorded lessons.'],
-  ['Talk it through', 'In your 1-on-1 sessions, we help you choose what to apply first in your own business.'],
+  ['Build your knowledge', 'Partners have full access to more than 200 recorded lessons.'],
+  ['Talk it through', 'Coaching helps you connect what you have learned to your own business.'],
 ];
 
 export function Education() {
@@ -127,10 +127,11 @@ export function Education() {
     <main>
       <Section className="split intro">
         <div className="copy">
-          <h1>Five areas that help a business run well</h1>
+          <Title as="h1">Five areas that help a business run _well_</Title>
           <p>
-            Our education covers five practical areas. The guides below explain each one in plain
-            language, show what good looks like and suggest a first step you can take this week.
+            {rich(
+              'Our education covers five practical areas. The guides below explain each one *in plain language*, show what good looks like and suggest a first step.'
+            )}
           </p>
         </div>
         <Picture name="five" />
@@ -139,7 +140,7 @@ export function Education() {
       <SelfCheck />
 
       <Section className="tiles">
-        <h2>Read the guides</h2>
+        <Title>Read *the guides*</Title>
         {GUIDES.map((g) => (
           <Link key={g.slug} to={pathOf(g)} className="panel tile">
             <Picture name={g.picture} />
@@ -153,10 +154,10 @@ export function Education() {
         ))}
       </Section>
 
-      <Columns title="From reading to doing" items={TOGETHER} />
+      <Columns title="From reading *to doing*" items={TOGETHER} />
 
       <Ask
-        title="Not sure what comes first?"
+        title="Not sure what *comes first*?"
         text="Tell us about your business and what you would like to improve. We’ll help you find the area to begin with."
       />
     </main>
@@ -222,7 +223,7 @@ export function Guide({ guide }) {
       <Section className="split intro">
         <div className="copy">
           <Crumbs to="/education" label="Education" here={guide.name} />
-          <h1>{guide.name}</h1>
+          <Title as="h1">{guide.title}</Title>
           <p>{guide.summary}</p>
         </div>
         <Picture name={guide.picture} />
@@ -243,9 +244,10 @@ export function Guide({ guide }) {
         </nav>
         <article>
           <Heading id="why" />
-          {guide.why.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+          <Title as="p" className="statement">
+            {guide.why[0]}
+          </Title>
+          <p>{guide.why[1]}</p>
           <Heading id="good" />
           <Points items={guide.good} />
           <Heading id="example" />
@@ -259,7 +261,7 @@ export function Guide({ guide }) {
           <Heading id="mistakes" />
           <Points items={guide.mistakes} />
           <Heading id="ask" />
-          <ul className="asks">
+          <ul className="voices">
             {guide.ask.map((q) => (
               <li key={q}>{q}</li>
             ))}
@@ -267,7 +269,7 @@ export function Guide({ guide }) {
         </article>
       </Section>
 
-      <Ask title="Work on this with us" text={guide.help} picture="join" />
+      <Ask title="Work on this *with us*" text={guide.help} picture="join" />
 
       <Section className="pair">
         <Next back to={before ? pathOf(before) : '/education'} label={before ? before.name : 'All five areas'} />

@@ -1,5 +1,5 @@
 // The worked example in each education guide
-import { keep } from './parts';
+import { rich } from './parts';
 import { ACADEMY, AUTOMATE, FLOW_STEPS, KPI_ROWS, MANUAL, REPORT_CHAIN } from './guides';
 
 const Exhibit = ({ title, note, children }) => (
@@ -13,13 +13,12 @@ const Exhibit = ({ title, note, children }) => (
 );
 
 // On a phone each row becomes a card, and every value carries its column name.
-export function Table({ head, rows, first = head[0] }) {
+export function Table({ head, rows, className = '' }) {
   return (
-    <table className="table">
+    <table className={`table ${className}`}>
       <thead>
         <tr>
-          <th scope="col">{first}</th>
-          {head.slice(1).map((h) => (
+          {head.map((h) => (
             <th key={h} scope="col">
               {h}
             </th>
@@ -32,7 +31,7 @@ export function Table({ head, rows, first = head[0] }) {
             <th scope="row">{name}</th>
             {cells.map((c, i) => (
               <td key={head[i + 1]} data-label={head[i + 1]}>
-                {keep(c)}
+                {rich(c)}
               </td>
             ))}
           </tr>

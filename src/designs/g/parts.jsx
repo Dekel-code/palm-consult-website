@@ -1,5 +1,5 @@
 // Building blocks shared by the pages of design G
-import { useEffect, useRef, useState } from 'react';
+import { Children, cloneElement, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createBoard } from './blocks';
 
@@ -39,9 +39,61 @@ export function Picture({ name, tone }) {
   );
 }
 
-// Keeps "1-on-1" together at the end of a line.
-export const keep = (text) =>
-  text.split(/(1-on-1)/).map((s, i) => (i % 2 ? <span key={i} className="keep">{s}</span> : s));
+// Where the pen stroke under a word starts (in em), so that it clears the tail of the first letter
+const CLEAR = { g: 0.56, p: 0.36, y: 0.36 };
+
+// *Words* between stars are stressed, one _word_ can have a pen stroke under it,
+// and "1-on-1" stays together at the end of a line.
+export const rich = (text) =>
+  text.split(/(\*[^*]+\*|_[^_]+_|1-on-1)/).map((s, i) => {
+    if (i % 2 === 0) return s;
+    if (s[0] === '*') return <em key={i}>{rich(s.slice(1, -1))}</em>;
+    if (s[0] === '_') {
+      return (
+        <em key={i} className="stroke" style={{ '--from': `${CLEAR[s[1]] || 0}em` }}>
+          {s.slice(1, -1)}
+        </em>
+      );
+    }
+    return (
+      <span key={i} className="keep">
+        {s}
+      </span>
+    );
+  });
+
+// A heading or a statement whose words light up one after another when it comes into view.
+// It can be read before that: the words are only a shade quieter.
+export function Title({ as: Tag = 'h2', className = '', children, ...rest }) {
+  const ref = useRef(null);
+  const [lit, setLit] = useState(calm);
+  useEffect(() => {
+    const seen = new IntersectionObserver(([entry]) => entry.isIntersecting && setLit(true), {
+      rootMargin: '0px 0px -12% 0px',
+    });
+    seen.observe(ref.current);
+    return () => seen.disconnect();
+  }, []);
+
+  let count = 0;
+  const words = (node) => {
+    if (typeof node !== 'string') return cloneElement(node, {}, Children.map(node.props.children, words));
+    return node.split(/(\s+)/).map((w) => {
+      if (!w.trim()) return w;
+      count += 1;
+      return (
+        <span key={count} style={{ '--i': count }}>
+          {w}
+        </span>
+      );
+    });
+  };
+  return (
+    <Tag ref={ref} className={`lit ${lit ? 'is-lit' : ''} ${className}`} {...rest}>
+      {Children.map(children, (c) => (typeof c === 'string' ? rich(c).map(words) : words(c)))}
+    </Tag>
+  );
+}
 
 export const Arrow = ({ back }) => (
   <svg className="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -64,20 +116,20 @@ export const Crumbs = ({ to, label, here }) => (
   </nav>
 );
 
-// Short texts side by side under one heading; numbered when the order matters
-export const Columns = ({ title, lead, items, numbered, ground }) => {
-  const List = numbered ? 'ol' : 'ul';
+// Short texts side by side under one heading. look: 'numbered' when the order matters, 'quotes' for questions
+export const Columns = ({ title, lead, items, look = '', ground }) => {
+  const List = look === 'numbered' ? 'ol' : 'ul';
   return (
     <Section ground={ground}>
       <div className="columns-head">
-        <h2>{title}</h2>
-        {lead && <p>{keep(lead)}</p>}
+        <Title>{title}</Title>
+        {lead && <p>{rich(lead)}</p>}
       </div>
-      <List className={`columns columns--${items.length} ${numbered ? 'columns--numbered' : ''}`}>
+      <List className={`columns columns--${items.length} ${look}`}>
         {items.map(([name, text]) => (
           <li key={name}>
             <h3>{name}</h3>
-            <p>{keep(text)}</p>
+            <p>{rich(text)}</p>
           </li>
         ))}
       </List>
@@ -89,15 +141,15 @@ export const Columns = ({ title, lead, items, numbered, ground }) => {
 export const Ledger = ({ title, lead, items, ground, children }) => (
   <Section ground={ground} className="ledger">
     <div className="ledger-head">
-      <h2>{title}</h2>
-      {lead && <p>{lead}</p>}
+      <Title>{title}</Title>
+      {lead && <p>{rich(lead)}</p>}
     </div>
     <div className="entries">
       {children ||
         items.map(([name, text]) => (
           <div key={name}>
             <h3>{name}</h3>
-            <p>{keep(text)}</p>
+            <p>{rich(text)}</p>
           </div>
         ))}
     </div>
@@ -115,7 +167,7 @@ export const Questions = ({ title, lead, items }) => (
             <path d="M4 12h16" />
           </svg>
         </summary>
-        <p>{keep(answer)}</p>
+        <p>{rich(answer)}</p>
       </details>
     ))}
   </Ledger>
@@ -124,8 +176,8 @@ export const Questions = ({ title, lead, items }) => (
 export const Ask = ({ title, text, picture = 'question' }) => (
   <Section ground="band" className="split ask">
     <div className="copy">
-      <h2>{title}</h2>
-      <p>{keep(text)}</p>
+      <Title>{title}</Title>
+      <p>{rich(text)}</p>
       <Link to="/join" className="btn">
         Contact us
       </Link>

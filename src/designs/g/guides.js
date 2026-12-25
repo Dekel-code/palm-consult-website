@@ -5,6 +5,7 @@ export const GUIDES = [
     slug: 'key-performance-indicators',
     picture: 'target',
     name: 'Managing key performance indicators',
+    title: 'Managing key *performance indicators*',
     short: 'Know which numbers matter to your business, and keep them up to date.',
     summary:
       'A key performance indicator, or KPI, is a number that tells you whether something important is going to plan. A few well-chosen ones show you where to act. Too many leave you with a page of figures and no clear next step.',
@@ -37,12 +38,13 @@ export const GUIDES = [
       'Would two people on your team explain each number in the same way?',
       'When did a number last change a decision?',
     ],
-    help: 'Your education plan can start with the indicators that follow from your goals. Bring the figures you already have to a 1-on-1 session, and we will look at them together.',
+    help: 'The right numbers depend on your goals. Tell us where you want to go, and let’s find the ones that will show you the way.',
   },
   {
     slug: 'workflow-methods',
     picture: 'flow',
     name: 'Designing and monitoring workflow methods',
+    title: 'Designing and monitoring *workflow methods*',
     short: 'Set out how work gets done, then check that it holds up from day to day.',
     summary:
       'A workflow is the path a piece of work takes from the first request to the finished result. Writing it down helps people work in the same way. Checking it regularly keeps it useful.',
@@ -75,12 +77,13 @@ export const GUIDES = [
       'Where does work wait the longest, and who knows that it is waiting?',
       'How would you notice that a step had stopped working?',
     ],
-    help: 'We help you learn how to set out your main workflows and choose what to watch in each one. In a 1-on-1 session, we can follow a real task from your business, from the first request to the finished result.',
+    help: 'Every business has its own way of working. Tell us about yours, and let’s look at what could run more smoothly.',
   },
   {
     slug: 'automated-reporting',
     picture: 'report',
     name: 'Maintaining automated reporting',
+    title: 'Maintaining *automated reporting*',
     short: 'Let routine reports run on their own, and keep your attention for the decisions.',
     summary:
       'An automated report collects its own figures and arrives on time, without anyone building it by hand. Setting one up is half the job. Keeping it correct, useful and trusted is the other half.',
@@ -113,12 +116,13 @@ export const GUIDES = [
       'How much time does your team spend each month putting figures together?',
       'If a figure were wrong, who would find the mistake?',
     ],
-    help: 'We help you learn which reports are worth automating, what to check and how to keep them useful as your business changes. The indicators you follow already are a natural place to begin.',
+    help: 'Good reporting begins with the decisions it should support. Tell us about yours, and let’s see where it could help.',
   },
   {
     slug: 'online-academy',
     picture: 'academy',
     name: 'Building an online academy',
+    title: 'Building *an online academy*',
     short: 'Give your people and your customers one place to learn.',
     summary:
       'An online academy is one place where your people, your customers or both can learn what they need, when it suits them. It gathers what your business already knows and puts it in an order that makes sense to someone new.',
@@ -151,12 +155,13 @@ export const GUIDES = [
       'What should a new person be able to do after one week, and after one month?',
       'What could your customers do on their own if someone showed them how?',
     ],
-    help: 'Our own training courses are built this way, with lessons in categories, short quizzes and a full test for each course. We help you use the same idea for what your business knows.',
+    help: 'What your business knows is worth sharing. Tell us who you would like to teach, and let’s talk about where to begin.',
   },
   {
     slug: 'support-manuals',
     picture: 'manual',
     name: 'Producing support manuals',
+    title: 'Producing *support manuals*',
     short: 'Put know-how in writing, so the right answer is easy to find.',
     summary:
       'A support manual puts know-how in writing, so that people can find the right answer when they need it. The best ones are short, easy to search and written for someone in the middle of a task.',
@@ -189,7 +194,7 @@ export const GUIDES = [
       'If your most experienced person were away tomorrow, what would nobody else know?',
       'Can a new person find an answer without asking where to look?',
     ],
-    help: 'We help you learn what to write down, how to structure it and how to keep it current, for your team and for your customers.',
+    help: 'Good manuals begin with the questions people ask. Tell us about yours, and let’s find the ones worth writing down.',
   },
 ];
 

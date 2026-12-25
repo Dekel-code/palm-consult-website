@@ -5,7 +5,7 @@ import { FACTS, HOME_STEPS } from './copy';
 import { GuideList } from './education';
 import { GUIDES } from './guides';
 import landscape from '../../assets/blocks/landscape.webp';
-import { Arrow, Columns, Picture, Section, calm, keep } from './parts';
+import { Arrow, Columns, Picture, Section, Title, calm, rich } from './parts';
 
 function Landscape() {
   const canvas = useRef(null);
@@ -30,7 +30,7 @@ function Areas() {
   return (
     <Section ground="paper" className="areas">
       <div>
-        <h2>Five areas that keep a business running well</h2>
+        <Title>Five areas that keep a business running *well*</Title>
         <p className="lead">
           Our education covers five practical areas. Each one has a short guide that you can read
           right now.
@@ -48,7 +48,7 @@ export default function Home() {
       <section className="hero">
         <Landscape />
         <div className="wrap">
-          <h1>Take control of your business</h1>
+          <Title as="h1">Take control of _your_ business</Title>
           <p>
             Training, coaching and practical guidance for businesses that want to follow their
             numbers, organize their work and grow with confidence.
@@ -68,7 +68,7 @@ export default function Home() {
         <dl className="wrap">
           {FACTS.map(([value, text]) => (
             <div key={value}>
-              <dt>{keep(value)}</dt>
+              <dt>{rich(value)}</dt>
               <dd>{text}</dd>
             </div>
           ))}
@@ -78,12 +78,14 @@ export default function Home() {
       <Section className="split thrive">
         <Picture name="palm" />
         <div className="copy">
-          <h2>Here to help you thrive</h2>
+          <Title>Here to help *you* thrive</Title>
+          <Title as="p" className="statement">
+            After a decade of personal and professional experience, we founded *Palm Consult* to
+            educate businesses and help them grow.
+          </Title>
           <p>
-            After a decade of personal and professional experience, we founded{' '}
-            <strong>Palm Consult</strong> to educate businesses and help them grow. Our
-            comprehensive, guided resources give you the knowledge and renewed confidence to move
-            yours forward.
+            Our comprehensive, guided resources give you the knowledge and renewed confidence to
+            move yours forward.
           </p>
           <Link to="/about" className="btn btn--line">
             More about us
@@ -94,7 +96,7 @@ export default function Home() {
       <Areas />
 
       <Section className="ways">
-        <h2>Two services, one direction</h2>
+        <Title>Two services, *one direction*</Title>
         <p className="lead">
           Training gives you the knowledge. Customer care helps you put it to work in your own
           business.
@@ -114,7 +116,7 @@ export default function Home() {
         <Link to="/services/coaching-npxcw" className="panel way">
           <h3>24/7 customer care</h3>
           <p>
-            {keep(
+            {rich(
               'Weekly 1-on-1 coaching, a dedicated account specialist and help with planning the future of your business.'
             )}
           </p>
@@ -127,19 +129,19 @@ export default function Home() {
       </Section>
 
       <Columns
-        numbered
-        title="From first goal to steady growth"
-        lead="Each partnership moves through four steps. What you learn along the way depends on your goals."
+        look="numbered"
+        title="From first goal to *steady growth*"
+        lead="Every business is different, and so is the path it takes."
         items={HOME_STEPS}
       />
 
       <Section ground="band" className="partner">
         <div className="partner-words">
           <h3>Partner with an industry expert</h3>
-          <h2>
+          <Title>
             Business can be daunting, whether you are just starting out or have years behind you.
-          </h2>
-          <h3>We&rsquo;ll guide you through it.</h3>
+          </Title>
+          <p className="reply">We&rsquo;ll guide you through it.</p>
           <p>
             A new business meets questions it has never had to answer. An established one can
             outgrow the answers it has always relied on. In both cases, an expert at your side
@@ -151,7 +153,7 @@ export default function Home() {
 
       <Section ground="paper" className="who">
         <div>
-          <h2>For the first step, and for the next one</h2>
+          <Title>For the first step, and for *the next one*</Title>
           <p className="lead">
             Some businesses begin with an idea. Others have years of experience behind them. Both
             move forward with a clear goal.
@@ -180,7 +182,7 @@ export default function Home() {
 
       <Section className="split closing">
         <div className="copy">
-          <h2>Let&rsquo;s build a bigger, stronger business</h2>
+          <Title>Let&rsquo;s build a *bigger, stronger* business</Title>
           <p className="lead">We&rsquo;ll be with you at every step.</p>
           <Link to="/join" className="btn btn--main">
             Join now

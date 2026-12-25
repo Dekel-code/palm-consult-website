@@ -6,28 +6,21 @@ import { Education, Guide, GuideList } from './education';
 import { HowItWorks, WhoWeHelp } from './extra';
 import { Table } from './exhibits';
 import { GUIDES, pathOf } from './guides';
-import { Arrow, Ask, Columns, Crumbs, Ledger, Next, Picture, Questions, Section, keep } from './parts';
-import { AIMS, COACHING, COMPANY, COMPARE, MENTION, PRINCIPLES, QUESTIONS, TRAINING } from './copy';
+import { Arrow, Ask, Columns, Crumbs, Ledger, Next, Picture, Questions, Section, Title, rich } from './parts';
+import { AIMS, COACHING, COMPANY, COMPARE, HELP, MENTION, PRINCIPLES, QUESTIONS, TRAINING } from './copy';
 import '../shared/base.css';
 import './design.css';
-
-const EMAIL = (
-  <a href={`mailto:${COMPANY.email}`} className="link">
-    {COMPANY.email}
-  </a>
-);
 
 function About() {
   return (
     <main>
       <Section className="split intro">
         <div className="copy">
-          <h1>
-            Your <strong>education plan</strong>, built by our team around your goals.
-          </h1>
+          <Title as="h1">Your education _plan_, built by our team around your _goals_.</Title>
           <p>
-            No two businesses need to learn the same things in the same order. We begin with what
-            you want to achieve, look at what you need to get there, and build the plan from that.
+            {rich(
+              'No two businesses need to learn the same things in the same order. That is why the plan begins with *what you want to achieve*.'
+            )}
           </p>
         </div>
         <Picture name="plan" />
@@ -35,7 +28,7 @@ function About() {
 
       <Section ground="paper" className="ledger">
         <div className="ledger-head">
-          <h2>Education</h2>
+          <Title>Education</Title>
           <p>
             The plan draws on five areas. Each one has a guide that explains the idea and suggests a
             first step.
@@ -46,73 +39,29 @@ function About() {
       </Section>
 
       <Ledger
-        title="What we help organizations do"
+        title="What we help *organizations do*"
         lead="Education is most useful when it changes how an organization works. These are the four things we aim for."
         items={AIMS}
       />
 
       <Section className="help">
-        <h2>How we can help</h2>
+        <Title>How we can *help*</Title>
         <div className="rise">
-          <div className="panel">
-            <Picture name="one" />
-            <h3>Bring your ideas to life</h3>
-            <p>
-              Every business begins with an idea. You may be launching something new, or looking for
-              tools to improve the performance of the business you already have. Either way, we help
-              you turn the idea into a plan.
-            </p>
-          </div>
-          <div className="panel">
-            <Picture name="two" />
-            <h3>Build your confidence</h3>
-            <p>
-              The beginning can be intimidating. Learn the fundamentals of your industry, educate
-              yourself and your customers, and gain the confidence to explore. Once the basics are
-              in place, the next decision is easier to make.
-            </p>
-          </div>
-          <div className="panel">
-            <Picture name="four" />
-            <h3>Expand your potential</h3>
-            <p>
-              We want to help you reach your full potential, whether you are a new company in need
-              of a roadmap or a mature business ready to rise above its current limits. We start
-              from where you are today.
-            </p>
-          </div>
+          {HELP.map(([name, picture, text]) => (
+            <div key={name} className="panel">
+              <Picture name={picture} />
+              <h3>{name}</h3>
+              <p>{rich(text)}</p>
+            </div>
+          ))}
         </div>
       </Section>
 
-      <Columns ground="paper" title="How we think about learning" items={PRINCIPLES} />
-
-      <Section className="ledger">
-        <div className="ledger-head">
-          <h2>The company</h2>
-        </div>
-        <dl className="record">
-          <div>
-            <dt>Name</dt>
-            <dd>{COMPANY.name}</dd>
-          </div>
-          <div>
-            <dt>Registration number</dt>
-            <dd>{COMPANY.number}</dd>
-          </div>
-          <div>
-            <dt>Office</dt>
-            <dd>{COMPANY.address}</dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>{EMAIL}</dd>
-          </div>
-        </dl>
-      </Section>
+      <Columns ground="paper" look="words" title="How we think about *learning*" items={PRINCIPLES} />
 
       <Ask
         picture="join"
-        title="Where do you want to take your business?"
+        title="Where do you want to take *your business*?"
         text="Tell us about your goals, and let’s talk about the plan that could get you there."
       />
     </main>
@@ -124,15 +73,16 @@ function Services() {
     <main>
       <Section className="split intro">
         <div className="copy">
-          <h1>
-            <Link to="/join" className="link">
+          <Title as="h1">
+            <Link to="/join" className="link keep">
               Become a partner
             </Link>{' '}
-            and gain full access to our services.
-          </h1>
+            and gain <em className="keep">full access</em> to our services.
+          </Title>
           <p>
-            Partnership brings learning and support together: courses to build your knowledge, and
-            people to help you use it.
+            {rich(
+              'Partnership brings *learning and support* together: courses to build your knowledge, and people to help you use it.'
+            )}
           </p>
         </div>
         <Picture name="keyhole" />
@@ -161,47 +111,47 @@ function Services() {
 
       <Section ground="paper">
         <div className="columns-head">
-          <h2>What each service gives you</h2>
+          <Title>What each service *gives you*</Title>
           <p>Partners have both. Each one answers a different need, and they work best together.</p>
         </div>
-        <Table head={['Service', ...COMPARE.head]} rows={COMPARE.rows} />
+        <Table className="compare" head={['Service', ...COMPARE.head]} rows={COMPARE.rows} />
       </Section>
 
-      <Questions title="Common questions" items={QUESTIONS} />
+      <Questions title="Common *questions*" items={QUESTIONS} />
 
       <Ask
-        title="Questions before you begin?"
+        title="Questions *before you begin*?"
         text="Write to us and ask. It helps to tell us a little about your business and what you want to achieve."
       />
     </main>
   );
 }
 
-function ServiceDetail({ title, picture, intro, items, stepsTitle, steps, fitTitle, fit, tipsTitle, tips, next }) {
+function ServiceDetail({ title, heading, picture, intro, items, stepsTitle, steps, fitTitle, fit, tipsTitle, tips, quotes, next }) {
   return (
     <main>
       <Section className="split intro">
         <div className="copy">
           <Crumbs to="/services" label="Services" here={title} />
-          <h1>{title}</h1>
-          <p>{intro}</p>
+          <Title as="h1">{heading}</Title>
+          <p>{rich(intro)}</p>
         </div>
         <Picture name={picture} />
       </Section>
       <Section className="included">
-        <h2>What&rsquo;s included</h2>
+        <Title>What&rsquo;s *included*</Title>
         <div className="panel cells">
           {items.map(([name, text]) => (
             <div key={name}>
               <h3>{name}</h3>
-              <p>{keep(text)}</p>
+              <p>{rich(text)}</p>
             </div>
           ))}
         </div>
       </Section>
-      <Columns ground="paper" numbered title={stepsTitle} items={steps} />
+      <Columns ground="paper" look="numbered" title={stepsTitle} items={steps} />
       <Ledger title={fitTitle} items={fit} />
-      <Columns title={tipsTitle} items={tips} />
+      <Columns look={quotes ? 'quotes' : ''} title={tipsTitle} items={tips} />
       <Section className="pair">
         <Next to="/education" label="Explore the five education areas" />
         <Next {...next} />
@@ -267,10 +217,13 @@ function Footer() {
         </nav>
         <div className="foot-end">
           <p>
-            &copy; {new Date().getFullYear()} {COMPANY.name}. Registration number {COMPANY.number}.
+            &copy; {new Date().getFullYear()} {COMPANY.name}
           </p>
-          <p>{COMPANY.address}</p>
-          <p>{EMAIL}</p>
+          <p>
+            <a href={`mailto:${COMPANY.email}`} className="link">
+              {COMPANY.email}
+            </a>
+          </p>
         </div>
       </div>
     </footer>
