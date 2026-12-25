@@ -2,7 +2,7 @@ import { useState } from 'react';
 import BokehBackground from '../components/BokehBackground';
 import { COUNTRIES } from '../data/countries';
 
-export default function JoinPage() {
+export default function JoinPage({ backdrop = <BokehBackground /> }) {
   const defaultCountry = COUNTRIES.find((c) => c.code === 'BG') || COUNTRIES[0];
 
   const [firstName, setFirstName] = useState('');
@@ -73,7 +73,7 @@ export default function JoinPage() {
   return (
     <main>
       <section className="join-section">
-        <BokehBackground />
+        {backdrop}
 
         <div className="join-inner">
           <div className="join-info">
