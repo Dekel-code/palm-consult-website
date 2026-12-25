@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { PalmLogo } from '../../components/PalmLogo';
 
-export default function Header() {
+const LINKS = [
+  ['/about', 'About'],
+  ['/services', 'Services'],
+  ['/join', 'Join'],
+];
+
+export default function Header({ links = LINKS }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -37,9 +43,11 @@ export default function Header() {
       </button>
       <div className="top-panel" id="site-nav">
         <nav aria-label="Primary Navigation">
-          <NavLink to="/about">About</NavLink>
-          <NavLink to="/services">Services</NavLink>
-          <NavLink to="/join">Join</NavLink>
+          {links.map(([to, label]) => (
+            <NavLink key={to} to={to}>
+              {label}
+            </NavLink>
+          ))}
         </nav>
         <Link to="/join" className="btn top-cta">
           Join Now

@@ -1,48 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import Header from '../shared/Header';
+import SharedHeader from '../shared/Header';
 import SharedFooter from '../shared/Footer';
-import { buildOnView, createSwell } from './blocks';
-import { TRAINING, COACHING } from './copy';
-import palm from '../../assets/blocks/palm.webp';
-import join from '../../assets/blocks/join.webp';
-import summit from '../../assets/blocks/summit.webp';
-import plan from '../../assets/blocks/plan.webp';
-import five from '../../assets/blocks/five.webp';
-import one from '../../assets/blocks/one.webp';
-import two from '../../assets/blocks/two.webp';
-import four from '../../assets/blocks/four.webp';
-import keyhole from '../../assets/blocks/keyhole.webp';
-import video from '../../assets/blocks/video.webp';
-import dial from '../../assets/blocks/dial.webp';
-import question from '../../assets/blocks/question.webp';
-import envelope from '../../assets/blocks/envelope.webp';
+import { createSwell } from './blocks';
+import { Arrow, Ask, Ledger, Picture, Steps } from './parts';
+import { HowItWorks, WhoWeHelp } from './extra';
+import { TRAINING, COACHING, HOME_STEPS, EDUCATION, AIMS, QUESTIONS } from './copy';
 import '../shared/base.css';
 import './design.css';
-
-const STILLS = { palm, join, summit, plan, five, one, two, four, keyhole, video, dial, question, envelope };
-
-// A block picture. It builds itself once when it comes into view; without WebGL, or with reduced
-// motion, the finished still is shown instead.
-function Picture({ name }) {
-  const canvas = useRef(null);
-  const [live, setLive] = useState(false);
-  useLayoutEffect(() => {
-    setLive(false);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    try {
-      return buildOnView(canvas.current, name, () => setLive(true)) || undefined;
-    } catch {
-      return undefined;
-    }
-  }, [name]);
-  return (
-    <div className={`picture ${live ? 'is-live' : ''}`} aria-hidden="true">
-      <img src={STILLS[name]} alt="" width="1500" height="1000" />
-      <canvas ref={canvas} />
-    </div>
-  );
-}
 
 function Swell() {
   const canvas = useRef(null);
@@ -57,12 +22,6 @@ function Swell() {
   }, []);
   return <canvas ref={canvas} className="swell" aria-hidden="true" />;
 }
-
-const Arrow = ({ back }) => (
-  <svg className="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-    <path d={back ? 'M21 12H4M11 5l-7 7 7 7' : 'M3 12h17M13 5l7 7-7 7'} />
-  </svg>
-);
 
 function Home() {
   return (
@@ -93,6 +52,32 @@ function Home() {
         </div>
       </section>
 
+      <section className="wrap ways">
+        <h2>Two services, one direction</h2>
+        <p className="ways-lead">
+          Training gives you the knowledge. Customer care helps you put it to work in your own
+          business.
+        </p>
+        <Link to="/services/training-xalc2" className="panel way">
+          <h3>Training courses</h3>
+          <p>
+            More than 200 recorded lessons, with short quizzes along the way and a full interactive
+            test at the end of each course.
+          </p>
+          <Arrow />
+        </Link>
+        <Link to="/services/coaching-npxcw" className="panel way">
+          <h3>24/7 customer care</h3>
+          <p>
+            Weekly 1-on-1 coaching, a dedicated account specialist and help with planning the
+            future of your business.
+          </p>
+          <Arrow />
+        </Link>
+      </section>
+
+      <Steps title="From first goal to steady growth" items={HOME_STEPS} />
+
       <section className="band">
         <div className="wrap partner">
           <div className="partner-words">
@@ -101,6 +86,11 @@ function Home() {
               Business can be daunting, whether you are just starting out or have years behind you.
             </h3>
             <h3>We&rsquo;ll guide you through it.</h3>
+            <p>
+              A new business meets questions it has never had to answer. An established one can
+              outgrow the answers it has always relied on. In both cases, an expert at your side
+              helps you see the situation clearly and choose your next step.
+            </p>
           </div>
           <Picture name="join" />
         </div>
@@ -124,9 +114,15 @@ function About() {
   return (
     <main>
       <section className="wrap split intro">
-        <h2>
-          Your <strong>education plan</strong>, built by our team around your goals.
-        </h2>
+        <div className="copy">
+          <h2>
+            Your <strong>education plan</strong>, built by our team around your goals.
+          </h2>
+          <p>
+            No two businesses need to learn the same things in the same order. We begin with what
+            you want to achieve, look at what you need to get there, and build the plan from that.
+          </p>
+        </div>
         <Picture name="plan" />
       </section>
 
@@ -137,14 +133,21 @@ function About() {
             <Picture name="five" />
           </div>
           <div className="index">
-            <p>Managing key performance indicators</p>
-            <p>Designing and monitoring workflow methods</p>
-            <p>Maintaining automated reporting</p>
-            <p>Building an online academy</p>
-            <p>Producing support manuals</p>
+            {EDUCATION.map(([name, text]) => (
+              <div key={name} className="entry">
+                <h4>{name}</h4>
+                <p>{text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
+
+      <Ledger
+        title="What we help organizations do"
+        lead="Education is most useful when it changes how an organization works. These are the four things we aim for."
+        items={AIMS}
+      />
 
       <section className="wrap help">
         <h2>How we can help</h2>
@@ -154,7 +157,8 @@ function About() {
             <h4>Bring your ideas to life</h4>
             <p>
               Every business begins with an idea. You may be launching something new, or looking for
-              tools to improve the performance of the business you already have.
+              tools to improve the performance of the business you already have. Either way, we help you turn the
+              idea into a plan.
             </p>
           </div>
           <div className="cell">
@@ -162,7 +166,8 @@ function About() {
             <h4>Build your confidence</h4>
             <p>
               The beginning can be intimidating. Learn the fundamentals of your industry, educate
-              yourself and your customers, and gain the confidence to explore.
+              yourself and your customers, and gain the confidence to explore. Once the basics are in place, the next decision is easier to
+              make.
             </p>
           </div>
           <div className="cell">
@@ -171,10 +176,17 @@ function About() {
             <p>
               We want to help you reach your full potential, whether you are a new company in need of
               a roadmap or a mature business ready to rise above its current limits.
+              We start from where you are today.
             </p>
           </div>
         </div>
       </section>
+
+      <Ask
+        picture="join"
+        title="Where do you want to take your business?"
+        text="Tell us about your goals, and let’s talk about the plan that could get you there."
+      />
     </main>
   );
 }
@@ -183,12 +195,18 @@ function Services() {
   return (
     <main>
       <section className="wrap split intro">
-        <h2>
-          <Link to="/join" className="link">
-            Become a partner
-          </Link>{' '}
-          and gain full access to our services.
-        </h2>
+        <div className="copy">
+          <h2>
+            <Link to="/join" className="link">
+              Become a partner
+            </Link>{' '}
+            and gain full access to our services.
+          </h2>
+          <p>
+            Partnership brings learning and support together: courses to build your knowledge, and
+            people to help you use it.
+          </p>
+        </div>
         <Picture name="keyhole" />
       </section>
 
@@ -197,34 +215,34 @@ function Services() {
           <Picture name="video" />
           <h3>Training courses</h3>
           <Arrow />
+          <p>Build your knowledge with recorded lessons, quizzes and a full test for each course.</p>
         </Link>
         <Link to="/services/coaching-npxcw" className="panel door">
           <Picture name="dial" />
           <h3>24/7 customer care</h3>
           <Arrow />
+          <p>Get answers, weekly coaching and a clear view of where your business is heading.</p>
         </Link>
       </section>
 
-      <section className="band">
-        <div className="wrap split ask">
-          <div className="copy">
-            <p className="ask-line">Questions before you begin?</p>
-            <Link to="/join" className="btn">
-              Contact us
-            </Link>
-          </div>
-          <Picture name="question" />
-        </div>
-      </section>
+      <Ledger title="Common questions" items={QUESTIONS} />
+
+      <Ask
+        title="Questions before you begin?"
+        text="Write to us and ask. It helps to tell us a little about your business and what you want to achieve."
+      />
     </main>
   );
 }
 
-function ServiceDetail({ title, items, next }) {
+function ServiceDetail({ title, intro, items, stepsTitle, steps, fitTitle, fit, next }) {
   return (
     <main>
       <section className="wrap split intro">
-        <h1>{title}</h1>
+        <div className="copy">
+          <h1>{title}</h1>
+          <p>{intro}</p>
+        </div>
         <Picture name={next.back ? 'dial' : 'video'} />
       </section>
       <section className="wrap included">
@@ -237,6 +255,10 @@ function ServiceDetail({ title, items, next }) {
             </div>
           ))}
         </div>
+      </section>
+      <Steps title={stepsTitle} items={steps} />
+      <Ledger title={fitTitle} items={fit} />
+      <section className="wrap">
         <Link to={next.to} className="panel next">
           <span>{next.label}</span>
           <Arrow back={next.back} />
@@ -250,6 +272,15 @@ const Footer = () => (
   <SharedFooter line="An education adviser that helps organizations identify and assess their needs, grow toward their targets, ensure compliance and make sound decisions." />
 );
 
+const LINKS = [
+  ['/about', 'About'],
+  ['/services', 'Services'],
+  ['/how-it-works', 'How it works'],
+  ['/who-we-help', 'Who we help'],
+  ['/join', 'Join'],
+];
+const Header = () => <SharedHeader links={LINKS} />;
+
 export default {
   Header,
   Footer,
@@ -257,6 +288,11 @@ export default {
   About,
   Services,
   ServiceDetail,
+  extraPages: [
+    ['/how-it-works', HowItWorks],
+    ['/who-we-help', WhoWeHelp],
+  ],
   services: { TRAINING, COACHING },
+  joinIntro: 'Tell us who you are and how to reach you. If you prefer to write, our email address is below.',
   joinBackdrop: <Picture name="envelope" />,
 };

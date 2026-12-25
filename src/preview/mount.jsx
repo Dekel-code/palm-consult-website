@@ -10,6 +10,8 @@ const PAGES = {
   services: '/services',
   training: '/services/training-xalc2',
   'customer-care': '/services/coaching-npxcw',
+  'how-it-works': '/how-it-works',
+  'who-we-help': '/who-we-help',
   join: '/join',
   privacy: '/privacy-policy',
   cookies: '/cookie-policy',

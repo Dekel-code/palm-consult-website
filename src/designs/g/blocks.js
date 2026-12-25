@@ -20,6 +20,8 @@ export const PICTURES = {
   video: { lift: 1.3, key: 0.8 },
   dial: { lift: 1.8, key: 0.6 },
   question: { lift: 1.8, key: 0.1, tone: BLUE },
+  route: { lift: 4, key: 0.95 },
+  steps: { lift: 5, key: 0.95 },
   envelope: { lift: 1.2, key: 0.7 },
 };
 

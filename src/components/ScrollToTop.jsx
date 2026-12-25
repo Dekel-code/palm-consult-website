@@ -7,6 +7,8 @@ const TITLES = {
   '/services': 'Services — Palm Consult',
   '/services/training-xalc2': 'Training courses — Palm Consult',
   '/services/coaching-npxcw': '24/7 Customer care — Palm Consult',
+  '/how-it-works': 'How it works — Palm Consult',
+  '/who-we-help': 'Who we help — Palm Consult',
   '/join': 'Join — Palm Consult',
   '/privacy-policy': 'Privacy Policy — Palm Consult',
   '/cookie-policy': 'Cookie Policy — Palm Consult',

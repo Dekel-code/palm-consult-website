@@ -139,6 +139,22 @@ const PICTURES = {
     c.lineTo(20, 47);
     c.fill();
   },
+  // A path that climbs in stages to its goal
+  route(c) {
+    [[6, 50, 26, 8, 60], [24, 36, 8, 22, 100], [24, 36, 26, 8, 100], [42, 20, 8, 24, 150], [42, 12, 8, 8, 150]].forEach(([x, y, w, h, v]) => {
+      c.fillStyle = grey(v);
+      c.fillRect(x, y, w, h);
+    });
+    c.fillStyle = grey(250);
+    c.fillRect(39, 4, 14, 14);
+  },
+  // A staircase
+  steps(c) {
+    [60, 120, 185, 250].forEach((v, i) => {
+      c.fillStyle = grey(v);
+      c.fillRect(6 + i * 13, 12, 13, 40);
+    });
+  },
   question(c) {
     c.strokeStyle = grey(205);
     c.lineWidth = 8;
