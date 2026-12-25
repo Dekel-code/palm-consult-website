@@ -1,30 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { createLandscape } from '../blocks/landscape';
-import landscape from '../blocks/stills/landscape.webp';
+import growth from '../blocks/films/growth.mp4';
+import grown from '../blocks/films/growth.webp';
 import GuideList from '../components/GuideList';
 import { Arrow, Columns, Picture, Section, Title, calm, rich } from '../components/parts';
 import { FACTS, HOME_STEPS } from '../data/copy';
 import { GUIDES } from '../data/guides';
 
-// The block wave behind the first lines. Without WebGL a still takes its place.
-function Landscape() {
-  const canvas = useRef(null);
+// The film behind the first lines: blocks grow into columns once, then the picture stands still.
+// Where a film is not wanted or cannot play, its last picture shows right away.
+function Growth() {
+  const film = useRef(null);
   const [state, setState] = useState('empty');
   useEffect(() => {
-    const showStill = () => setState('still');
-    try {
-      const stop = createLandscape(canvas.current, { still: calm(), onLost: showStill });
-      setState('live');
-      return stop;
-    } catch {
-      return showStill();
+    let gone = false;
+    let url = '';
+    const showStill = () => gone || setState('still');
+    if (calm() || navigator.connection?.saveData) {
+      showStill();
+      return undefined;
     }
+    // The whole film loads first, so that a slow line can't stop it half way.
+    fetch(growth)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.statusText))))
+      .then((file) => {
+        if (gone) return undefined;
+        url = URL.createObjectURL(file);
+        film.current.src = url;
+        film.current.muted = true;
+        return film.current.play();
+      })
+      .catch(showStill);
+    return () => {
+      gone = true;
+      URL.revokeObjectURL(url);
+    };
   }, []);
-  return state === 'still' ? (
-    <img src={landscape} alt="" className="landscape is-live" />
-  ) : (
-    <canvas ref={canvas} className={`landscape ${state === 'live' ? 'is-live' : ''}`} aria-hidden="true" />
+
+  const still = <img src={grown} alt="" className="growth is-live" />;
+  if (state === 'still') return still;
+  return (
+    <>
+      {state === 'done' && still /* stays, even if the browser lets go of the film later */}
+      <video
+        ref={film}
+        className={`growth ${state === 'empty' ? '' : 'is-live'}`}
+        onLoadedData={() => setState('live')}
+        onEnded={() => setState('done')}
+        muted
+        playsInline
+        disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+    </>
   );
 }
 
@@ -49,7 +79,7 @@ export default function HomePage() {
   return (
     <main>
       <section className="hero">
-        <Landscape />
+        <Growth />
         <div className="wrap">
           <Title as="h1">Take control of _your_ business</Title>
           <p>

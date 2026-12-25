@@ -1,5 +1,5 @@
 // The block pictures: square boards of columns that rise to build a picture.
-// The wave at the top of the home page is separate, see landscape.js.
+// The columns at the top of the home page are a film, see scripts/film/.
 import * as THREE from 'three';
 import { N, heights } from './pictures';
 

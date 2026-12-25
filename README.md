@@ -37,10 +37,12 @@ npm run review-copy  # one clickable copy in review/dist/, to show a change befo
 | Page titles and descriptions, the site map | `src/data/pages.js` |
 | Text and order of one page | `src/pages/` |
 | Colours, lettering and layout | `src/styles/site.css` |
-| The moving wave at the top of the home page | `src/blocks/landscape.js` |
+| The growing columns at the top of the home page | `src/blocks/films/`, made by `scripts/film/` |
 | The other block pictures | `src/blocks/blocks.js`, `src/blocks/pictures.js` |
 
 A new page needs a route in `src/App.jsx` and an entry in `src/data/pages.js`. The build then writes its HTML file and adds it to the site map.
+
+The growing columns are a film of five seconds, so they run the same on every computer. What it shows is written in `scripts/film/scene.js`. After a change there, `node scripts/film/record.js` makes the film and its last picture again; it needs Playwright and ffmpeg.
 
 In headings and texts, `*words*` are stressed and one `_word_` can have a pen stroke under it.
 
