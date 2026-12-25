@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../shared/Header';
 import Footer from '../shared/Footer';
-import { createSwell } from './blocks';
+import { buildOnView, createSwell } from './blocks';
 import palm from '../../assets/blocks/palm.webp';
 import join from '../../assets/blocks/join.webp';
 import summit from '../../assets/blocks/summit.webp';
@@ -19,11 +19,29 @@ import envelope from '../../assets/blocks/envelope.webp';
 import '../shared/base.css';
 import './design.css';
 
-const Picture = ({ src }) => (
-  <div className="picture" aria-hidden="true">
-    <img src={src} alt="" width="1500" height="1200" />
-  </div>
-);
+const STILLS = { palm, join, summit, plan, five, one, two, four, keyhole, video, dial, question, envelope };
+
+// A block picture. It builds itself once when it comes into view; without WebGL, or with reduced
+// motion, the finished still is shown instead.
+function Picture({ name }) {
+  const canvas = useRef(null);
+  const [live, setLive] = useState(false);
+  useLayoutEffect(() => {
+    setLive(false);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    try {
+      return buildOnView(canvas.current, name, () => setLive(true)) || undefined;
+    } catch {
+      return undefined;
+    }
+  }, [name]);
+  return (
+    <div className={`picture ${live ? 'is-live' : ''}`} aria-hidden="true">
+      <img src={STILLS[name]} alt="" width="1500" height="1000" />
+      <canvas ref={canvas} />
+    </div>
+  );
+}
 
 function Swell() {
   const canvas = useRef(null);
@@ -59,7 +77,7 @@ function Home() {
       </section>
 
       <section className="wrap split thrive">
-        <Picture src={palm} />
+        <Picture name="palm" />
         <div className="copy">
           <h2>We&rsquo;re here to help you thrive</h2>
           <p>
@@ -74,8 +92,8 @@ function Home() {
         </div>
       </section>
 
-      <section className="wrap">
-        <div className="panel partner">
+      <section className="band">
+        <div className="wrap partner">
           <div className="partner-words">
             <h3>Partner with an industry expert!</h3>
             <h3 className="lead">
@@ -83,7 +101,7 @@ function Home() {
             </h3>
             <h3>let us hold your hand!</h3>
           </div>
-          <Picture src={join} />
+          <Picture name="join" />
         </div>
       </section>
 
@@ -95,7 +113,7 @@ function Home() {
             Join now
           </Link>
         </div>
-        <Picture src={summit} />
+        <Picture name="summit" />
       </section>
     </main>
   );
@@ -108,14 +126,14 @@ function About() {
         <h2>
           Our team will build your <strong>Educational plan</strong> according to your goals.
         </h2>
-        <Picture src={plan} />
+        <Picture name="plan" />
       </section>
 
       <section className="wrap">
         <div className="panel education">
           <div className="education-head">
             <h2>Education</h2>
-            <Picture src={five} />
+            <Picture name="five" />
           </div>
           <div className="index">
             <p>Maintaining key performance indicators.</p>
@@ -129,9 +147,9 @@ function About() {
 
       <section className="wrap help">
         <h2>We can help.</h2>
-        <div className="cells">
+        <div className="cells cells--rise">
           <div className="cell">
-            <Picture src={one} />
+            <Picture name="one" />
             <h4>Bring your ideas to life</h4>
             <p>
               It all begins with an idea. Maybe you want to launch a new business. Maybe you want
@@ -139,7 +157,7 @@ function About() {
             </p>
           </div>
           <div className="cell">
-            <Picture src={two} />
+            <Picture name="two" />
             <h4>Build your confidence</h4>
             <p>
               It can be intimidating in the beginning. Learn the industry basics and educate
@@ -147,7 +165,7 @@ function About() {
             </p>
           </div>
           <div className="cell">
-            <Picture src={four} />
+            <Picture name="four" />
             <h4>Expand your potential</h4>
             <p>
               We want to help you meet your maximum potential, whether it&rsquo;s a new company
@@ -171,30 +189,32 @@ function Services() {
             become a partner.
           </Link>
         </h2>
-        <Picture src={keyhole} />
+        <Picture name="keyhole" />
       </section>
 
       <section className="wrap doors">
         <Link to="/services/training-xalc2" className="panel door">
-          <Picture src={video} />
+          <Picture name="video" />
           <h3>Training courses</h3>
           <Arrow />
         </Link>
         <Link to="/services/coaching-npxcw" className="panel door">
-          <Picture src={dial} />
+          <Picture name="dial" />
           <h3>24/7 Customer care</h3>
           <Arrow />
         </Link>
       </section>
 
-      <section className="wrap split ask">
-        <div className="copy">
-          <p className="ask-line">Questions before getting started?</p>
-          <Link to="/join" className="btn btn--main">
-            Contact us
-          </Link>
+      <section className="band">
+        <div className="wrap split ask">
+          <div className="copy">
+            <p className="ask-line">Questions before getting started?</p>
+            <Link to="/join" className="btn">
+              Contact us
+            </Link>
+          </div>
+          <Picture name="question" />
         </div>
-        <Picture src={question} />
       </section>
     </main>
   );
@@ -205,7 +225,7 @@ function ServiceDetail({ title, items, next }) {
     <main>
       <section className="wrap split intro">
         <h1>{title}</h1>
-        <Picture src={next.back ? dial : video} />
+        <Picture name={next.back ? 'dial' : 'video'} />
       </section>
       <section className="wrap included">
         <h3>What&rsquo;s included</h3>
@@ -233,5 +253,5 @@ export default {
   About,
   Services,
   ServiceDetail,
-  joinBackdrop: <Picture src={envelope} />,
+  joinBackdrop: <Picture name="envelope" />,
 };
