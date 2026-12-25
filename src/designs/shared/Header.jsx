@@ -8,7 +8,7 @@ const LINKS = [
   ['/join', 'Join'],
 ];
 
-export default function Header({ links = LINKS }) {
+export default function Header({ links = LINKS, cta = 'Join Now' }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -50,7 +50,7 @@ export default function Header({ links = LINKS }) {
           ))}
         </nav>
         <Link to="/join" className="btn top-cta">
-          Join Now
+          {cta}
         </Link>
       </div>
     </header>

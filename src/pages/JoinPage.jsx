@@ -2,7 +2,7 @@ import { useState } from 'react';
 import BokehBackground from '../components/BokehBackground';
 import { COUNTRIES } from '../data/countries';
 
-export default function JoinPage({ backdrop = <BokehBackground />, intro }) {
+export default function JoinPage({ backdrop = <BokehBackground />, intro, aside }) {
   const defaultCountry = COUNTRIES.find((c) => c.code === 'BG') || COUNTRIES[0];
 
   const [firstName, setFirstName] = useState('');
@@ -84,6 +84,7 @@ export default function JoinPage({ backdrop = <BokehBackground />, intro }) {
             </p>
             <p>156 Vitosha Blvd, 3rd Floor, 1408</p>
             <p>Sofia, Bulgaria</p>
+            {aside}
           </div>
 
           <div className="join-form">

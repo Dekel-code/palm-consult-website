@@ -37,6 +37,13 @@ const PICTURES = {
       c.fillRect(4 + i * 3.5, 4 + i * 3.5, 56 - i * 7, 56 - i * 7);
     }
   },
+  // Even terraces up to a square top
+  peak(c) {
+    for (let i = 0; i < 7; i++) {
+      c.fillStyle = grey(40 + i * 35);
+      c.fillRect(4 + i * 4, 4 + i * 4, 56 - i * 8, 56 - i * 8);
+    }
+  },
   // A plan with a route to its goal
   plan(c) {
     c.strokeStyle = grey(96);
@@ -154,6 +161,70 @@ const PICTURES = {
       c.fillStyle = grey(v);
       c.fillRect(6 + i * 13, 12, 13, 40);
     });
+  },
+  // Rings around a centre
+  target(c) {
+    [[25, 5, 90], [16, 5, 150]].forEach(([r, w, v]) => {
+      c.strokeStyle = grey(v);
+      c.lineWidth = w;
+      c.beginPath();
+      c.arc(32, 32, r, 0, 7);
+      c.stroke();
+    });
+    c.fillStyle = grey(250);
+    c.beginPath();
+    c.arc(32, 32, 7.5, 0, 7);
+    c.fill();
+  },
+  // Four stations joined in a loop
+  flow(c) {
+    c.fillStyle = grey(56);
+    [[24, 13, 16, 6], [45, 24, 6, 16], [24, 45, 16, 6], [13, 24, 6, 16]].forEach((r) => c.fillRect(...r));
+    [[8, 8, 105], [40, 8, 150], [40, 40, 195], [8, 40, 250]].forEach(([x, y, v]) => {
+      c.fillStyle = grey(v);
+      c.fillRect(x, y, 16, 16);
+    });
+  },
+  // A page with a few lines and a small chart
+  report(c) {
+    c.fillStyle = grey(78);
+    c.fillRect(11, 3, 42, 58);
+    c.fillStyle = grey(165);
+    c.fillRect(17, 9, 18, 5);
+    c.fillStyle = grey(125);
+    c.fillRect(17, 19, 30, 3);
+    c.fillRect(17, 25, 30, 3);
+    [[17, 45, 10, 140], [28, 40, 15, 190], [39, 34, 21, 250]].forEach(([x, y, h, v]) => {
+      c.fillStyle = grey(v);
+      c.fillRect(x, y, 8, h);
+    });
+  },
+  // A house of learning
+  academy(c) {
+    c.fillStyle = grey(250);
+    c.beginPath();
+    c.moveTo(32, 5);
+    c.lineTo(61, 21);
+    c.lineTo(3, 21);
+    c.fill();
+    c.fillStyle = grey(120);
+    c.fillRect(5, 23, 54, 4);
+    c.fillStyle = grey(175);
+    [8, 21, 35, 48].forEach((x) => c.fillRect(x, 29, 8, 20));
+    c.fillStyle = grey(120);
+    c.fillRect(5, 51, 54, 4);
+    c.fillRect(2, 56, 60, 4);
+  },
+  // An open book with a marker
+  manual(c) {
+    c.fillStyle = grey(92);
+    c.fillRect(4, 10, 27, 44);
+    c.fillRect(33, 10, 27, 44);
+    c.fillStyle = grey(165);
+    [17, 24, 31, 38, 45].forEach((y, i) => c.fillRect(9, y, i % 2 ? 13 : 17, 3));
+    [31, 38, 45].forEach((y, i) => c.fillRect(38, y, i % 2 ? 17 : 13, 3));
+    c.fillStyle = grey(250);
+    c.fillRect(46, 6, 8, 20);
   },
   question(c) {
     c.strokeStyle = grey(205);

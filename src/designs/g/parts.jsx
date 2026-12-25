@@ -1,46 +1,47 @@
 // Building blocks shared by the pages of design G
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { buildOnView } from './blocks';
-import palm from '../../assets/blocks/palm.webp';
-import join from '../../assets/blocks/join.webp';
-import summit from '../../assets/blocks/summit.webp';
-import plan from '../../assets/blocks/plan.webp';
-import five from '../../assets/blocks/five.webp';
-import one from '../../assets/blocks/one.webp';
-import two from '../../assets/blocks/two.webp';
-import four from '../../assets/blocks/four.webp';
-import keyhole from '../../assets/blocks/keyhole.webp';
-import video from '../../assets/blocks/video.webp';
-import dial from '../../assets/blocks/dial.webp';
-import question from '../../assets/blocks/question.webp';
-import envelope from '../../assets/blocks/envelope.webp';
-import route from '../../assets/blocks/route.webp';
-import steps from '../../assets/blocks/steps.webp';
+import { createBoard } from './blocks';
 
-const STILLS = { palm, join, summit, plan, five, one, two, four, keyhole, video, dial, question, envelope, route, steps };
+const STILLS = import.meta.glob('../../assets/blocks/*.webp', { eager: true, import: 'default' });
 
-// A block picture. It builds itself once when it comes into view; without WebGL, or with reduced
-// motion, the finished still is shown instead.
-export function Picture({ name }) {
+export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// A block picture. It builds itself once when it comes into view and changes over when `name` changes.
+// `name` can also be a board made with `levels`. Without WebGL the finished still is shown instead.
+export function Picture({ name, tone }) {
   const canvas = useRef(null);
-  const [live, setLive] = useState(false);
-  useLayoutEffect(() => {
-    setLive(false);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+  const board = useRef(null);
+  const [still, setStill] = useState(false);
+
+  useEffect(() => {
+    if (still) return undefined;
     try {
-      return buildOnView(canvas.current, name, () => setLive(true)) || undefined;
+      board.current = createBoard(canvas.current, name, { tone, still: calm() });
+      return () => board.current.dispose();
     } catch {
+      setStill(true);
       return undefined;
     }
-  }, [name]);
+    // The name may change later without a new board: see below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [still, tone]);
+  useEffect(() => {
+    if (!still) board.current?.show(name);
+  }, [name, still]);
+
+  const src = STILLS[`../../assets/blocks/${name}${tone ? `-${tone}` : ''}.webp`];
   return (
-    <div className={`picture ${live ? 'is-live' : ''}`} aria-hidden="true">
-      <img src={STILLS[name]} alt="" width="1500" height="1000" />
-      <canvas ref={canvas} />
+    <div className="picture" aria-hidden="true">
+      {!still && <canvas ref={canvas} />}
+      {still && src && <img src={src} alt="" width="1200" height="800" />}
     </div>
   );
 }
+
+// Keeps "1-on-1" together at the end of a line.
+export const keep = (text) =>
+  text.split(/(1-on-1)/).map((s, i) => (i % 2 ? <span key={i} className="keep">{s}</span> : s));
 
 export const Arrow = ({ back }) => (
   <svg className="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -48,49 +49,94 @@ export const Arrow = ({ back }) => (
   </svg>
 );
 
-export const Steps = ({ title, items }) => (
-  <section className="wrap steps">
-    <h2>{title}</h2>
-    <ol>
-      {items.map(([name, text]) => (
-        <li key={name}>
-          <h4>{name}</h4>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ol>
+// ground: 'paper' for the light sections, 'band' for the blue ones; dark when left out
+export const Section = ({ ground, className = '', children, ...rest }) => (
+  <section className={ground} {...rest}>
+    <div className={`wrap ${className}`}>{children}</div>
   </section>
 );
 
+export const Crumbs = ({ to, label, here }) => (
+  <nav className="crumbs" aria-label="Breadcrumb">
+    <Link to={to}>{label}</Link>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{here}</span>
+  </nav>
+);
+
+// Short texts side by side under one heading; numbered when the order matters
+export const Columns = ({ title, lead, items, numbered, ground }) => {
+  const List = numbered ? 'ol' : 'ul';
+  return (
+    <Section ground={ground}>
+      <div className="columns-head">
+        <h2>{title}</h2>
+        {lead && <p>{keep(lead)}</p>}
+      </div>
+      <List className={`columns columns--${items.length} ${numbered ? 'columns--numbered' : ''}`}>
+        {items.map(([name, text]) => (
+          <li key={name}>
+            <h3>{name}</h3>
+            <p>{keep(text)}</p>
+          </li>
+        ))}
+      </List>
+    </Section>
+  );
+};
+
 // A heading beside a ruled list of short entries
-export const Ledger = ({ title, lead, items }) => (
-  <section className="wrap ledger">
+export const Ledger = ({ title, lead, items, ground, children }) => (
+  <Section ground={ground} className="ledger">
     <div className="ledger-head">
       <h2>{title}</h2>
       {lead && <p>{lead}</p>}
     </div>
-    <div>
-      {items.map(([name, text]) => (
-        <div key={name} className="entry">
-          <h4>{name}</h4>
-          <p>{text}</p>
-        </div>
-      ))}
+    <div className="entries">
+      {children ||
+        items.map(([name, text]) => (
+          <div key={name}>
+            <h3>{name}</h3>
+            <p>{keep(text)}</p>
+          </div>
+        ))}
     </div>
-  </section>
+  </Section>
+);
+
+export const Questions = ({ title, lead, items }) => (
+  <Ledger title={title} lead={lead}>
+    {items.map(([question, answer]) => (
+      <details key={question}>
+        <summary>
+          <h3>{question}</h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+            <path d="M12 4v16" />
+            <path d="M4 12h16" />
+          </svg>
+        </summary>
+        <p>{keep(answer)}</p>
+      </details>
+    ))}
+  </Ledger>
 );
 
 export const Ask = ({ title, text, picture = 'question' }) => (
-  <section className="band">
-    <div className="wrap split ask">
-      <div className="copy">
-        <p className="ask-line">{title}</p>
-        <p className="ask-text">{text}</p>
-        <Link to="/join" className="btn">
-          Contact us
-        </Link>
-      </div>
-      <Picture name={picture} />
+  <Section ground="band" className="split ask">
+    <div className="copy">
+      <h2>{title}</h2>
+      <p>{keep(text)}</p>
+      <Link to="/join" className="btn">
+        Contact us
+      </Link>
     </div>
-  </section>
+    <Picture name={picture} />
+  </Section>
+);
+
+export const Next = ({ to, label, back }) => (
+  <Link to={to} className={`panel next ${back ? 'next--back' : ''}`}>
+    <span>{label}</span>
+    <Arrow back={back} />
+  </Link>
 );

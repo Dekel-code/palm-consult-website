@@ -1,147 +1,49 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import SharedHeader from '../shared/Header';
-import SharedFooter from '../shared/Footer';
-import { createSwell } from './blocks';
-import { Arrow, Ask, Ledger, Picture, Steps } from './parts';
+import { PalmLogo } from '../../components/PalmLogo';
+import Home from './home';
+import { Education, Guide, GuideList } from './education';
 import { HowItWorks, WhoWeHelp } from './extra';
-import { TRAINING, COACHING, HOME_STEPS, EDUCATION, AIMS, QUESTIONS } from './copy';
+import { Table } from './exhibits';
+import { GUIDES, pathOf } from './guides';
+import { Arrow, Ask, Columns, Crumbs, Ledger, Next, Picture, Questions, Section, keep } from './parts';
+import { AIMS, COACHING, COMPANY, COMPARE, MENTION, PRINCIPLES, QUESTIONS, TRAINING } from './copy';
 import '../shared/base.css';
 import './design.css';
 
-function Swell() {
-  const canvas = useRef(null);
-  useEffect(() => {
-    try {
-      return createSwell(canvas.current, {
-        still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      });
-    } catch {
-      return undefined; // No WebGL: the hero keeps its plain background.
-    }
-  }, []);
-  return <canvas ref={canvas} className="swell" aria-hidden="true" />;
-}
-
-function Home() {
-  return (
-    <main>
-      <section className="hero">
-        <Swell />
-        <div className="wrap">
-          <h1>Take control of your business</h1>
-          <Link to="/join" className="btn btn--main">
-            Join now
-          </Link>
-        </div>
-      </section>
-
-      <section className="wrap split thrive">
-        <Picture name="palm" />
-        <div className="copy">
-          <h2>Here to help you thrive</h2>
-          <p>
-            After a decade of personal and professional experience, we founded{' '}
-            <strong>Palm Consult</strong> to educate businesses and help them grow. Our
-            comprehensive, guided resources give you the knowledge and renewed confidence to move
-            yours forward.
-          </p>
-          <Link to="/about" className="btn btn--line">
-            More about us
-          </Link>
-        </div>
-      </section>
-
-      <section className="wrap ways">
-        <h2>Two services, one direction</h2>
-        <p className="ways-lead">
-          Training gives you the knowledge. Customer care helps you put it to work in your own
-          business.
-        </p>
-        <Link to="/services/training-xalc2" className="panel way">
-          <h3>Training courses</h3>
-          <p>
-            More than 200 recorded lessons, with short quizzes along the way and a full interactive
-            test at the end of each course.
-          </p>
-          <Arrow />
-        </Link>
-        <Link to="/services/coaching-npxcw" className="panel way">
-          <h3>24/7 customer care</h3>
-          <p>
-            Weekly 1-on-1 coaching, a dedicated account specialist and help with planning the
-            future of your business.
-          </p>
-          <Arrow />
-        </Link>
-      </section>
-
-      <Steps title="From first goal to steady growth" items={HOME_STEPS} />
-
-      <section className="band">
-        <div className="wrap partner">
-          <div className="partner-words">
-            <h3>Partner with an industry expert</h3>
-            <h3 className="lead">
-              Business can be daunting, whether you are just starting out or have years behind you.
-            </h3>
-            <h3>We&rsquo;ll guide you through it.</h3>
-            <p>
-              A new business meets questions it has never had to answer. An established one can
-              outgrow the answers it has always relied on. In both cases, an expert at your side
-              helps you see the situation clearly and choose your next step.
-            </p>
-          </div>
-          <Picture name="join" />
-        </div>
-      </section>
-
-      <section className="wrap split closing">
-        <div className="copy">
-          <h1>Let&rsquo;s build a bigger, stronger business</h1>
-          <h4>We&rsquo;ll be with you at every step.</h4>
-          <Link to="/join" className="btn btn--main">
-            Join now
-          </Link>
-        </div>
-        <Picture name="summit" />
-      </section>
-    </main>
-  );
-}
+const EMAIL = (
+  <a href={`mailto:${COMPANY.email}`} className="link">
+    {COMPANY.email}
+  </a>
+);
 
 function About() {
   return (
     <main>
-      <section className="wrap split intro">
+      <Section className="split intro">
         <div className="copy">
-          <h2>
+          <h1>
             Your <strong>education plan</strong>, built by our team around your goals.
-          </h2>
+          </h1>
           <p>
             No two businesses need to learn the same things in the same order. We begin with what
             you want to achieve, look at what you need to get there, and build the plan from that.
           </p>
         </div>
         <Picture name="plan" />
-      </section>
+      </Section>
 
-      <section className="wrap">
-        <div className="panel education">
-          <div className="education-head">
-            <h2>Education</h2>
-            <Picture name="five" />
-          </div>
-          <div className="index">
-            {EDUCATION.map(([name, text]) => (
-              <div key={name} className="entry">
-                <h4>{name}</h4>
-                <p>{text}</p>
-              </div>
-            ))}
-          </div>
+      <Section ground="paper" className="ledger">
+        <div className="ledger-head">
+          <h2>Education</h2>
+          <p>
+            The plan draws on five areas. Each one has a guide that explains the idea and suggests a
+            first step.
+          </p>
+          <Picture name="five" tone="day" />
         </div>
-      </section>
+        <GuideList />
+      </Section>
 
       <Ledger
         title="What we help organizations do"
@@ -149,38 +51,64 @@ function About() {
         items={AIMS}
       />
 
-      <section className="wrap help">
+      <Section className="help">
         <h2>How we can help</h2>
-        <div className="cells cells--rise">
-          <div className="cell">
+        <div className="rise">
+          <div className="panel">
             <Picture name="one" />
-            <h4>Bring your ideas to life</h4>
+            <h3>Bring your ideas to life</h3>
             <p>
               Every business begins with an idea. You may be launching something new, or looking for
-              tools to improve the performance of the business you already have. Either way, we help you turn the
-              idea into a plan.
+              tools to improve the performance of the business you already have. Either way, we help
+              you turn the idea into a plan.
             </p>
           </div>
-          <div className="cell">
+          <div className="panel">
             <Picture name="two" />
-            <h4>Build your confidence</h4>
+            <h3>Build your confidence</h3>
             <p>
               The beginning can be intimidating. Learn the fundamentals of your industry, educate
-              yourself and your customers, and gain the confidence to explore. Once the basics are in place, the next decision is easier to
-              make.
+              yourself and your customers, and gain the confidence to explore. Once the basics are
+              in place, the next decision is easier to make.
             </p>
           </div>
-          <div className="cell">
+          <div className="panel">
             <Picture name="four" />
-            <h4>Expand your potential</h4>
+            <h3>Expand your potential</h3>
             <p>
-              We want to help you reach your full potential, whether you are a new company in need of
-              a roadmap or a mature business ready to rise above its current limits.
-              We start from where you are today.
+              We want to help you reach your full potential, whether you are a new company in need
+              of a roadmap or a mature business ready to rise above its current limits. We start
+              from where you are today.
             </p>
           </div>
         </div>
-      </section>
+      </Section>
+
+      <Columns ground="paper" title="How we think about learning" items={PRINCIPLES} />
+
+      <Section className="ledger">
+        <div className="ledger-head">
+          <h2>The company</h2>
+        </div>
+        <dl className="record">
+          <div>
+            <dt>Name</dt>
+            <dd>{COMPANY.name}</dd>
+          </div>
+          <div>
+            <dt>Registration number</dt>
+            <dd>{COMPANY.number}</dd>
+          </div>
+          <div>
+            <dt>Office</dt>
+            <dd>{COMPANY.address}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{EMAIL}</dd>
+          </div>
+        </dl>
+      </Section>
 
       <Ask
         picture="join"
@@ -194,38 +122,52 @@ function About() {
 function Services() {
   return (
     <main>
-      <section className="wrap split intro">
+      <Section className="split intro">
         <div className="copy">
-          <h2>
+          <h1>
             <Link to="/join" className="link">
               Become a partner
             </Link>{' '}
             and gain full access to our services.
-          </h2>
+          </h1>
           <p>
             Partnership brings learning and support together: courses to build your knowledge, and
             people to help you use it.
           </p>
         </div>
         <Picture name="keyhole" />
-      </section>
+      </Section>
 
-      <section className="wrap doors">
-        <Link to="/services/training-xalc2" className="panel door">
+      <Section className="doors">
+        <Link to="/services/training-xalc2" className="panel tile">
           <Picture name="video" />
-          <h3>Training courses</h3>
-          <Arrow />
+          <h2>Training courses</h2>
           <p>Build your knowledge with recorded lessons, quizzes and a full test for each course.</p>
+          <span className="more">
+            See the courses
+            <Arrow />
+          </span>
         </Link>
-        <Link to="/services/coaching-npxcw" className="panel door">
+        <Link to="/services/coaching-npxcw" className="panel tile">
           <Picture name="dial" />
-          <h3>24/7 customer care</h3>
-          <Arrow />
+          <h2>24/7 customer care</h2>
           <p>Get answers, weekly coaching and a clear view of where your business is heading.</p>
+          <span className="more">
+            See how we support you
+            <Arrow />
+          </span>
         </Link>
-      </section>
+      </Section>
 
-      <Ledger title="Common questions" items={QUESTIONS} />
+      <Section ground="paper">
+        <div className="columns-head">
+          <h2>What each service gives you</h2>
+          <p>Partners have both. Each one answers a different need, and they work best together.</p>
+        </div>
+        <Table head={['Service', ...COMPARE.head]} rows={COMPARE.rows} />
+      </Section>
+
+      <Questions title="Common questions" items={QUESTIONS} />
 
       <Ask
         title="Questions before you begin?"
@@ -235,51 +177,114 @@ function Services() {
   );
 }
 
-function ServiceDetail({ title, intro, items, stepsTitle, steps, fitTitle, fit, next }) {
+function ServiceDetail({ title, picture, intro, items, stepsTitle, steps, fitTitle, fit, tipsTitle, tips, next }) {
   return (
     <main>
-      <section className="wrap split intro">
+      <Section className="split intro">
         <div className="copy">
+          <Crumbs to="/services" label="Services" here={title} />
           <h1>{title}</h1>
           <p>{intro}</p>
         </div>
-        <Picture name={next.back ? 'dial' : 'video'} />
-      </section>
-      <section className="wrap included">
-        <h3>What&rsquo;s included</h3>
-        <div className="cells">
+        <Picture name={picture} />
+      </Section>
+      <Section className="included">
+        <h2>What&rsquo;s included</h2>
+        <div className="panel cells">
           {items.map(([name, text]) => (
-            <div key={name} className="cell">
-              <h4>{name}</h4>
-              <p>{text}</p>
+            <div key={name}>
+              <h3>{name}</h3>
+              <p>{keep(text)}</p>
             </div>
           ))}
         </div>
-      </section>
-      <Steps title={stepsTitle} items={steps} />
+      </Section>
+      <Columns ground="paper" numbered title={stepsTitle} items={steps} />
       <Ledger title={fitTitle} items={fit} />
-      <section className="wrap">
-        <Link to={next.to} className="panel next">
-          <span>{next.label}</span>
-          <Arrow back={next.back} />
-        </Link>
-      </section>
+      <Columns title={tipsTitle} items={tips} />
+      <Section className="pair">
+        <Next to="/education" label="Explore the five education areas" />
+        <Next {...next} />
+      </Section>
     </main>
   );
 }
 
-const Footer = () => (
-  <SharedFooter line="An education adviser that helps organizations identify and assess their needs, grow toward their targets, ensure compliance and make sound decisions." />
-);
+const MAP = [
+  [
+    'Services',
+    [
+      ['/services/training-xalc2', 'Training courses'],
+      ['/services/coaching-npxcw', '24/7 customer care'],
+      ['/how-it-works', 'How it works'],
+    ],
+  ],
+  ['Education', [['/education', 'All five areas'], ...GUIDES.map((g) => [pathOf(g), g.name])]],
+  [
+    'Company',
+    [
+      ['/about', 'About'],
+      ['/who-we-help', 'Who we help'],
+      ['/join', 'Contact'],
+    ],
+  ],
+  [
+    'Legal',
+    [
+      ['/privacy-policy', 'Privacy Policy'],
+      ['/cookie-policy', 'Cookie Policy'],
+      ['/terms-and-conditions', 'Terms & Conditions'],
+    ],
+  ],
+];
+
+function Footer() {
+  return (
+    <footer className="foot">
+      <div className="wrap">
+        <div className="foot-lead">
+          <Link to="/" aria-label="Palm Consult Home">
+            <PalmLogo />
+          </Link>
+          <p>
+            An education adviser that helps organizations identify and assess their needs, grow
+            toward their targets, ensure compliance and make sound decisions.
+          </p>
+        </div>
+        <nav className="foot-map" aria-label="Site map">
+          {MAP.map(([name, links]) => (
+            <div key={name}>
+              <h2>{name}</h2>
+              <ul>
+                {links.map(([to, label]) => (
+                  <li key={to}>
+                    <Link to={to}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="foot-end">
+          <p>
+            &copy; {new Date().getFullYear()} {COMPANY.name}. Registration number {COMPANY.number}.
+          </p>
+          <p>{COMPANY.address}</p>
+          <p>{EMAIL}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
 
 const LINKS = [
-  ['/about', 'About'],
   ['/services', 'Services'],
+  ['/education', 'Education'],
   ['/how-it-works', 'How it works'],
   ['/who-we-help', 'Who we help'],
-  ['/join', 'Join'],
+  ['/about', 'About'],
 ];
-const Header = () => <SharedHeader links={LINKS} />;
+const Header = () => <SharedHeader links={LINKS} cta="Join now" />;
 
 export default {
   Header,
@@ -289,10 +294,22 @@ export default {
   Services,
   ServiceDetail,
   extraPages: [
+    ['/education', Education],
+    ...GUIDES.map((guide) => [pathOf(guide), () => <Guide guide={guide} />]),
     ['/how-it-works', HowItWorks],
     ['/who-we-help', WhoWeHelp],
   ],
   services: { TRAINING, COACHING },
   joinIntro: 'Tell us who you are and how to reach you. If you prefer to write, our email address is below.',
-  joinBackdrop: <Picture name="envelope" />,
+  joinAside: (
+    <div className="mention">
+      <h3>Good things to mention</h3>
+      <ul>
+        {MENTION.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
+      </ul>
+      <Picture name="envelope" />
+    </div>
+  ),
 };

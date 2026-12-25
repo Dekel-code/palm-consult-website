@@ -1,6 +1,5 @@
-// Two proposed extra pages. To drop them, remove `extraPages` and `links` from index.jsx.
-import { Link } from 'react-router-dom';
-import { Arrow, Ask, Ledger, Picture } from './parts';
+// How it works, and Who we help
+import { Ask, Columns, Ledger, Next, Picture, Section, keep } from './parts';
 
 const STAGES = [
   {
@@ -29,29 +28,41 @@ const STAGES = [
   },
 ];
 
+const WEEK = [
+  ['Learn', 'Follow a lesson from your plan, at a time that suits you.'],
+  ['Check', 'Take the short quiz, and see at once what needs another look.'],
+  ['Talk', 'Bring your questions to your 1-on-1 session.'],
+  ['Apply', 'Choose one thing to try in your business before the next session.'],
+];
+
+const READY = [
+  ['Your goal in one sentence', 'It does not have to be perfect. It gives the first conversation a direction.'],
+  ['What works, and what gets in the way', 'A short list of each is enough to see where learning would help most.'],
+  ['The numbers you already follow', 'If there are none yet, that tells us something useful too.'],
+  ['The question on your mind', 'Bring the one you would most like to have answered.'],
+];
+
 const CONSTANTS = [
   ['Your goals lead', 'Each stage goes back to what you want to achieve.'],
   ['You can see your progress', 'Quizzes and tests show what you have learned and what still needs attention.'],
-  ['There is someone to ask', '24/7 customer care is there when a question cannot wait for the next session.'],
+  ['Support between sessions', '24/7 customer care is there when a question cannot wait for the next session.'],
 ];
 
 export function HowItWorks() {
   return (
     <main>
-      <section className="wrap split intro">
+      <Section className="split intro">
         <div className="copy">
-          <h1>
-            A clear path from your <strong>goals</strong> to your next stage
-          </h1>
+          <h1>A clear path from your goals to your next stage</h1>
           <p>
             Partnership with Palm Consult moves through four stages. Here is what happens in each
             one, what we ask of you and what you can expect from us.
           </p>
         </div>
         <Picture name="route" />
-      </section>
+      </Section>
 
-      <section className="wrap">
+      <Section>
         <ol className="stages">
           {STAGES.map(({ name, text, you, we }) => (
             <li key={name}>
@@ -62,7 +73,7 @@ export function HowItWorks() {
               <dl>
                 <div>
                   <dt>Your part</dt>
-                  <dd>{you}</dd>
+                  <dd>{keep(you)}</dd>
                 </div>
                 <div>
                   <dt>Our part</dt>
@@ -72,9 +83,22 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
-      </section>
+      </Section>
 
-      <Ledger title="What stays the same throughout" items={CONSTANTS} />
+      <Columns
+        ground="paper"
+        title="What a week could look like"
+        lead="Every education plan is different. Here is one way to fit learning around a working week."
+        items={WEEK}
+      />
+
+      <Columns title="What stays the same throughout" items={CONSTANTS} />
+
+      <Ledger
+        title="Good to have ready"
+        lead="You can begin without any preparation. If you want to get more from the first conversation, think about these four things."
+        items={READY}
+      />
 
       <Ask
         picture="join"
@@ -102,60 +126,68 @@ const GROUPS = [
   },
 ];
 
+const ROLES = [
+  ['Owners and founders', 'A clearer view of the whole business, and someone to talk decisions through with.'],
+  ['Managers', 'Ways to organize work, follow results and pass on what the team knows.'],
+  ['Teams', 'Lessons and clear instructions that make good work easier to repeat.'],
+  ['Customers', 'Guidance that helps them get more from what you offer.'],
+];
+
 const SHARED = [
   ['A goal worth planning for', 'It may be a first launch or a new direction. A clear goal gives the learning its purpose.'],
-  ['The will to learn', 'The lessons and sessions do their best work when you bring your own questions to them.'],
-  ['A wish for steady support', 'Growth is easier to manage with an expert at your side.'],
+  ['Questions of their own', 'The lessons and sessions do their best work when you bring your own questions to them.'],
+  ['Room for a second opinion', 'Growth is easier to manage with an expert at your side.'],
 ];
 
 export function WhoWeHelp() {
   return (
     <main>
-      <section className="wrap split intro">
+      <Section className="split intro">
         <div className="copy">
-          <h1>
-            For the <strong>first step</strong>, and for the next one
-          </h1>
+          <h1>For the first step, and for the next one</h1>
           <p>
             Some businesses begin with an idea. Others have years of experience and a feeling that
             they could do more. Both need the same thing to move forward: a clear goal.
           </p>
         </div>
         <Picture name="steps" />
-      </section>
+      </Section>
 
-      <section className="wrap groups">
+      <Section ground="paper" className="groups">
         {GROUPS.map(({ name, picture, text, asks, start }) => (
           <div key={name} className="panel group">
-            <Picture name={picture} />
+            <Picture name={picture} tone="day" />
             <div className="group-copy">
               <h2>{name}</h2>
               <p>{text}</p>
-              <h4>You may be asking</h4>
+              <h3>You may be asking</h3>
               <ul>
                 {asks.map((a) => (
                   <li key={a}>{a}</li>
                 ))}
               </ul>
-              <h4>Where we would start</h4>
+              <h3>Where we would start</h3>
               <p>{start}</p>
             </div>
           </div>
         ))}
-      </section>
+      </Section>
 
       <Ledger
+        title="Inside the business"
+        lead="Learning reaches further than the person who signs up. These are the people it can help."
+        items={ROLES}
+      />
+
+      <Columns
         title="What they have in common"
         lead="The size and age of a business matter less than these three things."
         items={SHARED}
       />
 
-      <section className="wrap">
-        <Link to="/how-it-works" className="panel next">
-          <span>See how it works</span>
-          <Arrow />
-        </Link>
-      </section>
+      <Section>
+        <Next to="/how-it-works" label="See how it works" />
+      </Section>
     </main>
   );
 }
