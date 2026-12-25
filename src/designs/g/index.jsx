@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../shared/Header';
-import Footer from '../shared/Footer';
+import SharedFooter from '../shared/Footer';
 import { buildOnView, createSwell } from './blocks';
+import { TRAINING, COACHING } from './copy';
 import palm from '../../assets/blocks/palm.webp';
 import join from '../../assets/blocks/join.webp';
 import summit from '../../assets/blocks/summit.webp';
@@ -79,15 +80,15 @@ function Home() {
       <section className="wrap split thrive">
         <Picture name="palm" />
         <div className="copy">
-          <h2>We&rsquo;re here to help you thrive</h2>
+          <h2>Here to help you thrive</h2>
           <p>
-            After a decade of personal and professional experience, we have founded{' '}
-            <strong>Palm Consult</strong> to help educate and grow your business. With our
-            comprehensive guided resources, you&rsquo;ll unearth renewed confidence and knowledge
-            to help your business thrive.
+            After a decade of personal and professional experience, we founded{' '}
+            <strong>Palm Consult</strong> to educate businesses and help them grow. Our
+            comprehensive, guided resources give you the knowledge and renewed confidence to move
+            yours forward.
           </p>
           <Link to="/about" className="btn btn--line">
-            Learn more
+            More about us
           </Link>
         </div>
       </section>
@@ -95,11 +96,11 @@ function Home() {
       <section className="band">
         <div className="wrap partner">
           <div className="partner-words">
-            <h3>Partner with an industry expert!</h3>
+            <h3>Partner with an industry expert</h3>
             <h3 className="lead">
-              The world can be an intimidating place both for new and experienced businesses;
+              Business can be daunting, whether you are just starting out or have years behind you.
             </h3>
-            <h3>let us hold your hand!</h3>
+            <h3>We&rsquo;ll guide you through it.</h3>
           </div>
           <Picture name="join" />
         </div>
@@ -107,8 +108,8 @@ function Home() {
 
       <section className="wrap split closing">
         <div className="copy">
-          <h1>Let&rsquo;s make your business bigger and stronger</h1>
-          <h4>We&rsquo;ll be with you every step of the way.</h4>
+          <h1>Let&rsquo;s build a bigger, stronger business</h1>
+          <h4>We&rsquo;ll be with you at every step.</h4>
           <Link to="/join" className="btn btn--main">
             Join now
           </Link>
@@ -124,7 +125,7 @@ function About() {
     <main>
       <section className="wrap split intro">
         <h2>
-          Our team will build your <strong>Educational plan</strong> according to your goals.
+          Your <strong>education plan</strong>, built by our team around your goals.
         </h2>
         <Picture name="plan" />
       </section>
@@ -136,41 +137,40 @@ function About() {
             <Picture name="five" />
           </div>
           <div className="index">
-            <p>Maintaining key performance indicators.</p>
-            <p>Building and monitoring workflow methodology.</p>
-            <p>Maintaining an automatic reporting system.</p>
-            <p>Building an online academy.</p>
-            <p>Creating support manuals.</p>
+            <p>Managing key performance indicators</p>
+            <p>Designing and monitoring workflow methods</p>
+            <p>Maintaining automated reporting</p>
+            <p>Building an online academy</p>
+            <p>Producing support manuals</p>
           </div>
         </div>
       </section>
 
       <section className="wrap help">
-        <h2>We can help.</h2>
+        <h2>How we can help</h2>
         <div className="cells cells--rise">
           <div className="cell">
             <Picture name="one" />
             <h4>Bring your ideas to life</h4>
             <p>
-              It all begins with an idea. Maybe you want to launch a new business. Maybe you want
-              tools to improve the performance of your existing one.
+              Every business begins with an idea. You may be launching something new, or looking for
+              tools to improve the performance of the business you already have.
             </p>
           </div>
           <div className="cell">
             <Picture name="two" />
             <h4>Build your confidence</h4>
             <p>
-              It can be intimidating in the beginning. Learn the industry basics and educate
-              yourself and your customers to gain confidence and explore.
+              The beginning can be intimidating. Learn the fundamentals of your industry, educate
+              yourself and your customers, and gain the confidence to explore.
             </p>
           </div>
           <div className="cell">
             <Picture name="four" />
             <h4>Expand your potential</h4>
             <p>
-              We want to help you meet your maximum potential, whether it&rsquo;s a new company
-              that needs a guideline map or a mature business that wants to rise above its current
-              boundaries.
+              We want to help you reach your full potential, whether you are a new company in need of
+              a roadmap or a mature business ready to rise above its current limits.
             </p>
           </div>
         </div>
@@ -184,10 +184,10 @@ function Services() {
     <main>
       <section className="wrap split intro">
         <h2>
-          Gain full access to our services when you{' '}
           <Link to="/join" className="link">
-            become a partner.
-          </Link>
+            Become a partner
+          </Link>{' '}
+          and gain full access to our services.
         </h2>
         <Picture name="keyhole" />
       </section>
@@ -200,7 +200,7 @@ function Services() {
         </Link>
         <Link to="/services/coaching-npxcw" className="panel door">
           <Picture name="dial" />
-          <h3>24/7 Customer care</h3>
+          <h3>24/7 customer care</h3>
           <Arrow />
         </Link>
       </section>
@@ -208,7 +208,7 @@ function Services() {
       <section className="band">
         <div className="wrap split ask">
           <div className="copy">
-            <p className="ask-line">Questions before getting started?</p>
+            <p className="ask-line">Questions before you begin?</p>
             <Link to="/join" className="btn">
               Contact us
             </Link>
@@ -246,6 +246,10 @@ function ServiceDetail({ title, items, next }) {
   );
 }
 
+const Footer = () => (
+  <SharedFooter line="An education adviser that helps organizations identify and assess their needs, grow toward their targets, ensure compliance and make sound decisions." />
+);
+
 export default {
   Header,
   Footer,
@@ -253,5 +257,6 @@ export default {
   About,
   Services,
   ServiceDetail,
+  services: { TRAINING, COACHING },
   joinBackdrop: <Picture name="envelope" />,
 };
