@@ -2,7 +2,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="bg-cream legal-page">
       <div className="legal-inner">
-        <h3 className="legal-title">Privacy Policy</h3>
+        <h1 className="legal-title">Privacy Policy</h1>
 
         <div className="legal-intro">
           <p>

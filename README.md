@@ -1,81 +1,57 @@
-# Palm Consult — Standalone Website (`palm-consult.com`)
+# Palm Consult website
 
-Standalone **Vite + React** website engineered for **GitHub + Cloudflare Pages**, faithfully replicating the visual design, typography, colors, layouts, and content of `https://www.palm-consult.com/` with zero Squarespace dependencies.
+The site at [www.palm-consult.com](https://www.palm-consult.com/). React and Vite, with every page written as finished HTML when the site is built. Cloudflare Workers serves it.
 
----
+## Pages
 
-## Included Routes
-
-| Route | Page |
+| Address | Page |
 | :--- | :--- |
-| `/` (and `/home` redirect) | Home |
+| `/` (also `/home`) | Home |
+| `/services` | Services |
+| `/services/training-xalc2` | Training courses |
+| `/services/coaching-npxcw` | 24/7 customer care |
+| `/education` | Education, with a self-check |
+| `/education/…` | Five guides: key performance indicators, workflow methods, automated reporting, online academy, support manuals |
+| `/how-it-works` | How it works |
+| `/who-we-help` | Who we help |
 | `/about` | About |
-| `/services` | Services Overview |
-| `/services/training-xalc2` | Training Courses |
-| `/services/coaching-npxcw` | 24/7 Customer Care |
-| `/join` | Contact / Join (with animated golden bokeh canvas & 4-field form) |
-| `/privacy-policy` | Privacy Policy |
-| `/cookie-policy` | Cookie Policy |
-| `/terms-and-conditions` | Terms & Conditions |
-| `POST /api/join` | Cloudflare Pages Function handling `/join` contact form submissions |
+| `/join` | Contact |
+| `/privacy-policy`, `/cookie-policy`, `/terms-and-conditions` | Legal pages |
 
----
+An address the site does not know leads to the home page.
 
-## Local Development
+## Working on the site
 
 ```bash
 npm install
-npm run dev
+npm run dev          # local site that updates while you edit
+npm run build        # finished site in dist/
+npm run preview      # look at the finished site
+npm run review-copy  # one clickable copy in review/dist/, to show a change before it goes live
 ```
 
-Build production bundle:
+| To change | Look in |
+| :--- | :--- |
+| Shared text, facts, questions and answers | `src/data/copy.js` |
+| The five guides | `src/data/guides.js` |
+| Page titles and descriptions, the site map | `src/data/pages.js` |
+| Text and order of one page | `src/pages/` |
+| Colours, lettering and layout | `src/styles/site.css` |
+| The block pictures | `src/blocks/` |
 
-```bash
-npm run build
-npm run preview
-```
+A new page needs a route in `src/App.jsx` and an entry in `src/data/pages.js`. The build then writes its HTML file and adds it to the site map.
 
----
+In headings and texts, `*words*` are stressed and one `_word_` can have a pen stroke under it.
 
-## Deploy to GitHub + Cloudflare Pages (5 Minutes)
+## Going live
 
-### 1. Push to GitHub
+Every push to `main` is built and put live by Cloudflare (`npm run build`, then `npx wrangler deploy`). Other branches do not change the live site.
 
-```bash
-git init
-git add .
-git commit -m "Initial standalone Palm Consult website"
-git branch -M main
-git remote add origin https://github.com/<your-username>/palm-consult-website.git
-git push -u origin main
-```
+To return to an earlier version, open the `palm-consult-website` Worker in the Cloudflare dashboard, go to **Deployments** and roll back to the one you want. Then revert the change on `main` as well, so that the next push does not bring it back.
 
-### 2. Connect Repository in Cloudflare Pages
+## The contact form
 
-1. Log in to **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Select your `palm-consult-website` GitHub repository.
-3. Use these exact build settings:
-   - **Framework preset:** `Vite`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. Click **Save and Deploy**. Cloudflare automatically builds the React site AND deploys `functions/api/join.js` as a serverless endpoint at `/api/join`.
+The form on `/join` sends to `/api/join`, which is `functions/api/join.js`, called by `worker/index.js`. It checks the fields and thanks the visitor. It forwards the message when one of these is set under **Settings → Variables and Secrets** of the Worker:
 
-### 3. Wire Up `/join` Form Email Delivery to `sales@palm-consult.com`
-
-In Cloudflare Pages → **Settings** → **Variables and Secrets**, add **either**:
-
-- **Option A — Resend (recommended, free 3,000 emails/month):**
-  - `RESEND_API_KEY`: Your API key from [resend.com](https://resend.com)
-  - `CONTACT_TO_EMAIL`: `sales@palm-consult.com`
-  - `CONTACT_FROM_EMAIL`: `Palm Consult Website <noreply@palm-consult.com>` (verify domain in Resend)
-- **Option B — Formspree / Make / Zapier Webhook:**
-  - `FORM_WEBHOOK_URL`: Your Formspree endpoint (e.g., `https://formspree.io/f/xxxxxxxx`) or webhook URL.
-
-After adding environment variables, trigger a redeploy in Cloudflare Pages.
-
-### 4. Connect Your Custom Domain (`palm-consult.com`)
-
-1. In Cloudflare Pages → your project → **Custom domains** → **Set up a custom domain**.
-2. Add both `www.palm-consult.com` and `palm-consult.com`.
-3. Update only your web `CNAME` / `A` records (leaving `MX` and `TXT`/SPF/DKIM email records untouched so `sales@palm-consult.com` continues receiving email seamlessly).
-4. Once SSL shows **Active** and you verify a test `/join` submission, you can safely cancel your Squarespace website subscription.
+- `RESEND_API_KEY` sends an email through Resend. `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` are optional.
+- `FORM_WEBHOOK_URL` posts the message to a web address.

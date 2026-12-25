@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import BokehBackground from '../components/BokehBackground';
+import { Picture } from '../components/parts';
+import { MENTION } from '../data/copy';
 import { COUNTRIES } from '../data/countries';
 
-export default function JoinPage({ backdrop = <BokehBackground />, intro, aside }) {
+export default function JoinPage() {
   const defaultCountry = COUNTRIES.find((c) => c.code === 'BG') || COUNTRIES[0];
 
   const [firstName, setFirstName] = useState('');
@@ -73,18 +74,27 @@ export default function JoinPage({ backdrop = <BokehBackground />, intro, aside 
   return (
     <main>
       <section className="join-section">
-        {backdrop}
-
         <div className="join-inner">
           <div className="join-info">
-            <h2>Contact us.</h2>
-            {intro && <p className="join-intro">{intro}</p>}
+            <h1>Contact us.</h1>
+            <p className="join-intro">
+              Tell us who you are and how to reach you. If you prefer to write, our email address is
+              below.
+            </p>
             <p>
               <a href="mailto:sales@palm-consult.com">sales@palm-consult.com</a>
             </p>
             <p>156 Vitosha Blvd, 3rd Floor, 1408</p>
             <p>Sofia, Bulgaria</p>
-            {aside}
+            <div className="mention">
+              <h3>Good things to mention</h3>
+              <ul>
+                {MENTION.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+              <Picture name="envelope" />
+            </div>
           </div>
 
           <div className="join-form">

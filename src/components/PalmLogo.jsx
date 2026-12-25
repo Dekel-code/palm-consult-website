@@ -12,11 +12,3 @@ export function PalmLogo({ className }) {
     </svg>
   );
 }
-
-export function PalmMark({ className }) {
-  return (
-    <svg className={className} viewBox="668 157 570 600" aria-hidden="true">
-      <path fillRule="evenodd" d={PALM} />
-    </svg>
-  );
-}

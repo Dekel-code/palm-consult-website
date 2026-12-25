@@ -2,7 +2,7 @@ export default function CookiePolicyPage() {
   return (
     <main className="bg-cream legal-page">
       <div className="legal-inner">
-        <h3 className="legal-title">Cookie Policy</h3>
+        <h1 className="legal-title">Cookie Policy</h1>
 
         <div style={{ marginBottom: 42 }}>
           <h4 style={{ fontWeight: 700, marginBottom: 14 }}>What are cookies?</h4>
