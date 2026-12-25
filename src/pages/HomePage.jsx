@@ -1,29 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { createLandscape } from '../blocks/landscape';
 import landscape from '../blocks/stills/landscape.webp';
 import GuideList from '../components/GuideList';
 import { Arrow, Columns, Picture, Section, Title, calm, rich } from '../components/parts';
 import { FACTS, HOME_STEPS } from '../data/copy';
 import { GUIDES } from '../data/guides';
 
-// The moving landscape fades in once its code has loaded. Without WebGL a still takes its place.
+// The block wave behind the first lines. Without WebGL a still takes its place.
 function Landscape() {
   const canvas = useRef(null);
   const [state, setState] = useState('empty');
   useEffect(() => {
-    let gone = false;
-    let stop;
-    import('../blocks/blocks')
-      .then(({ createLandscape }) => {
-        if (gone) return;
-        stop = createLandscape(canvas.current, { still: calm() });
-        setState('live');
-      })
-      .catch(() => setState('still'));
-    return () => {
-      gone = true;
-      stop?.();
-    };
+    const showStill = () => setState('still');
+    try {
+      const stop = createLandscape(canvas.current, { still: calm(), onLost: showStill });
+      setState('live');
+      return stop;
+    } catch {
+      return showStill();
+    }
   }, []);
   return state === 'still' ? (
     <img src={landscape} alt="" className="landscape is-live" />
