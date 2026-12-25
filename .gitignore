@@ -1,6 +1,8 @@
 node_modules/
 dist/
+build/
 .wrangler/
 .dev.vars
 .DS_Store
 *.log
+review/dist/

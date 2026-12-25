@@ -1,96 +1,60 @@
-import TextUnderline from '../components/TextUnderline';
+import GuideList from '../components/GuideList';
+import { Ask, Columns, Ledger, Picture, Section, Title, rich } from '../components/parts';
+import { AIMS, HELP, PRINCIPLES } from '../data/copy';
 
 export default function AboutPage() {
   return (
     <main>
-      {/* Section 0: Hero */}
-      <section className="section-fullbleed bg-black about-hero">
-        <div className="section-bg-media">
-          <img
-            src="/images/about-hero.jpg"
-            alt=""
-            style={{ objectPosition: '50% 50%' }}
-          />
-          <div
-            className="section-bg-overlay"
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.15)' }}
-          />
+      <Section className="split intro">
+        <div className="copy">
+          <Title as="h1">Your education _plan_, built by our team around your _goals_.</Title>
+          <p>
+            {rich(
+              'No two businesses need to learn the same things in the same order. That is why the plan begins with *what you want to achieve*.'
+            )}
+          </p>
         </div>
-        <div className="section-content">
-          <h2>
-            Our team will build your{' '}
-            <strong>
-              Educational{' '}
-              <TextUnderline color="#F8C761" strokeWidth={5}>
-                plan
-              </TextUnderline>
-            </strong>{' '}
-            according to your{' '}
-            <TextUnderline color="#F8C761" strokeWidth={5}>
-              goals.
-            </TextUnderline>
-          </h2>
-        </div>
-      </section>
+        <Picture name="plan" />
+      </Section>
 
-      {/* Section 1: Education Pillars */}
-      <section className="bg-cream about-education">
-        <div className="about-education-grid">
-          <div className="about-education-text">
-            <h2>Education</h2>
-            <div className="about-education-list">
-              <p>
-                <strong>M</strong>aintaining key performance indicators.
-              </p>
-              <p>
-                <strong>B</strong>uilding and monitoring workflow methodology.
-              </p>
-              <p>
-                <strong>M</strong>aintaining an automatic reporting system.
-              </p>
-              <p>
-                <strong>B</strong>uilding an online academy.
-              </p>
-              <p>
-                <strong>C</strong>reating support manuals.
-              </p>
+      <Section ground="paper" className="ledger">
+        <div className="ledger-head">
+          <Title>Education</Title>
+          <p>
+            The plan draws on five areas. Each one has a guide that explains the idea and suggests a
+            first step.
+          </p>
+          <Picture name="five" tone="day" />
+        </div>
+        <GuideList />
+      </Section>
+
+      <Ledger
+        title="What we help *organizations do*"
+        lead="Education is most useful when it changes how an organization works. These are the four things we aim for."
+        items={AIMS}
+      />
+
+      <Section className="help">
+        <Title>How we can *help*</Title>
+        <div className="rise">
+          {HELP.map(([name, picture, text]) => (
+            <div key={name} className="panel">
+              <Picture name={picture} />
+              <h3>{name}</h3>
+              <p>{rich(text)}</p>
             </div>
-          </div>
-
-          <div className="about-education-img-wrap">
-            <img src="/images/about-education.jpg" alt="Palm Consult education" />
-          </div>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* Section 2: We Can Help (Terracotta) */}
-      <section className="bg-terracotta about-help">
-        <h2>We can help.</h2>
-        <div className="three-col-grid">
-          <div className="three-col-item">
-            <h4>Bring your ideas to life</h4>
-            <p>
-              It all begins with an idea. Maybe you want to launch a new business. Maybe you want
-              tools to improve the performance of your existing one.
-            </p>
-          </div>
-          <div className="three-col-item">
-            <h4>Build your confidence</h4>
-            <p>
-              It can be intimidating in the beginning. Learn the industry basics and educate
-              yourself and your customers to gain confidence and explore.
-            </p>
-          </div>
-          <div className="three-col-item">
-            <h4>Expand your potential</h4>
-            <p>
-              We want to help you meet your maximum potential, whether it&rsquo;s a new company
-              that needs a guideline map or a mature business that wants to rise above its current
-              boundaries.
-            </p>
-          </div>
-        </div>
-      </section>
+      <Columns ground="paper" look="words" title="How we think about *learning*" items={PRINCIPLES} />
+
+      <Ask
+        picture="join"
+        title="Where do you want to take *your business*?"
+        text="Tell us about your goals, and let’s talk about the plan that could get you there."
+      />
     </main>
   );
 }

@@ -1,108 +1,202 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import TextUnderline from '../components/TextUnderline';
+import landscape from '../blocks/stills/landscape.webp';
+import GuideList from '../components/GuideList';
+import { Arrow, Columns, Picture, Section, Title, calm, rich } from '../components/parts';
+import { FACTS, HOME_STEPS } from '../data/copy';
+import { GUIDES } from '../data/guides';
+
+// The moving landscape fades in once its code has loaded. Without WebGL a still takes its place.
+function Landscape() {
+  const canvas = useRef(null);
+  const [state, setState] = useState('empty');
+  useEffect(() => {
+    let gone = false;
+    let stop;
+    import('../blocks/blocks')
+      .then(({ createLandscape }) => {
+        if (gone) return;
+        stop = createLandscape(canvas.current, { still: calm() });
+        setState('live');
+      })
+      .catch(() => setState('still'));
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
+  return state === 'still' ? (
+    <img src={landscape} alt="" className="landscape is-live" />
+  ) : (
+    <canvas ref={canvas} className={`landscape ${state === 'live' ? 'is-live' : ''}`} aria-hidden="true" />
+  );
+}
+
+function Areas() {
+  const [picked, setPicked] = useState(0);
+  return (
+    <Section ground="paper" className="areas">
+      <div>
+        <Title>Five areas that keep a business running *well*</Title>
+        <p className="lead">
+          Our education covers five practical areas. Each one has a short guide that you can read
+          right now.
+        </p>
+        <GuideList picked={picked} onPick={setPicked} />
+      </div>
+      <Picture name={GUIDES[picked].picture} tone="day" />
+    </Section>
+  );
+}
 
 export default function HomePage() {
   return (
     <main>
-      {/* Section 0: Hero */}
-      <section className="section-fullbleed bg-black home-hero">
-        <div className="section-bg-media">
-          <img
-            src="/images/home-hero.jpg"
-            alt=""
-            style={{ objectPosition: '50% 50%' }}
-          />
-          <div
-            className="section-bg-overlay"
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.15)' }}
-          />
-        </div>
-        <div className="section-content">
-          <h1>
-            Take control of{' '}
-            <TextUnderline color="#FFFFFF" strokeWidth={5}>
-              your
-            </TextUnderline>{' '}
-            business
-          </h1>
-          <Link to="/join" className="btn btn-gold">
-            Join now
-          </Link>
-        </div>
-      </section>
-
-      {/* Section 1: Value Proposition */}
-      <section className="bg-cream home-thrive">
-        <div className="home-thrive-grid">
-          <div className="home-thrive-text">
-            <h2>
-              We&rsquo;re here to help{' '}
-              <TextUnderline color="#000000" strokeWidth={4}>
-                you
-              </TextUnderline>{' '}
-              thrive
-            </h2>
-            <p>
-              After a decade of personal and professional experience, we have founded{' '}
-              <strong>Palm Consult</strong> to help educate and grow your business. With our
-              comprehensive guided resources, you&rsquo;ll unearth renewed confidence and
-              knowledge to help your business thrive.
-            </p>
-            <Link to="/about" className="btn btn-black">
-              Learn more
+      <section className="hero">
+        <Landscape />
+        <div className="wrap">
+          <Title as="h1">Take control of _your_ business</Title>
+          <p>
+            Training, coaching and practical guidance for businesses that want to follow their
+            numbers, organize their work and grow with confidence.
+          </p>
+          <div className="buttons">
+            <Link to="/join" className="btn btn--main">
+              Join now
+            </Link>
+            <Link to="/how-it-works" className="btn btn--line">
+              See how it works
             </Link>
           </div>
-          <div className="home-thrive-img-wrap">
-            <img src="/images/home-thrive.jpg" alt="Palm Consult advisors" />
-          </div>
         </div>
       </section>
 
-      {/* Section 2: Partner Statement */}
-      <section className="section-fullbleed bg-black home-partner">
-        <div className="section-bg-media">
-          <img
-            src="/images/home-partner.jpg"
-            alt=""
-            style={{ objectPosition: '50.7% 38.3%' }}
-          />
-          <div
-            className="section-bg-overlay"
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.39)' }}
-          />
-        </div>
-        <div className="section-content">
-          <div className="home-partner-stack">
-            <h3>Partner with an industry expert!</h3>
-            <h3>
-              The world can be an intimidating place both for new and experienced businesses;
-            </h3>
-            <h3>let us hold your hand!</h3>
-          </div>
-        </div>
+      <section className="facts">
+        <dl className="wrap">
+          {FACTS.map(([value, text]) => (
+            <div key={value}>
+              <dt>{rich(value)}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Section 3: Closing CTA */}
-      <section className="section-fullbleed bg-black home-cta">
-        <div className="section-bg-media">
-          <img
-            src="/images/home-cta.jpg"
-            alt=""
-            style={{ objectPosition: '63.5% 54.5%' }}
-          />
-          <div
-            className="section-bg-overlay"
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.15)' }}
-          />
+      <Section className="split thrive">
+        <Picture name="palm" />
+        <div className="copy">
+          <Title>Here to help *you* thrive</Title>
+          <Title as="p" className="statement">
+            After a decade of personal and professional experience, we founded *Palm Consult* to
+            educate businesses and help them grow.
+          </Title>
+          <p>
+            Our comprehensive, guided resources give you the knowledge and renewed confidence to
+            move yours forward.
+          </p>
+          <Link to="/about" className="btn btn--line">
+            More about us
+          </Link>
         </div>
-        <div className="section-content">
-          <h1>Let&rsquo;s make your business bigger and stronger</h1>
-          <h4>We&rsquo;ll be with you every step of the way.</h4>
-          <Link to="/join" className="btn btn-outline-gold">
+      </Section>
+
+      <Areas />
+
+      <Section className="ways">
+        <Title>Two services, *one direction*</Title>
+        <p className="lead">
+          Training gives you the knowledge. Customer care helps you put it to work in your own
+          business.
+        </p>
+        <Link to="/services/training-xalc2" className="panel way">
+          <h3>Training courses</h3>
+          <p>
+            More than 200 recorded lessons, with short quizzes along the way and a full interactive
+            test at the end of each course.
+          </p>
+          <span className="more">
+            See the courses
+            <Arrow />
+          </span>
+          <Picture name="video" />
+        </Link>
+        <Link to="/services/coaching-npxcw" className="panel way">
+          <h3>24/7 customer care</h3>
+          <p>
+            {rich(
+              'Weekly 1-on-1 coaching, a dedicated account specialist and help with planning the future of your business.'
+            )}
+          </p>
+          <span className="more">
+            See how we support you
+            <Arrow />
+          </span>
+          <Picture name="dial" />
+        </Link>
+      </Section>
+
+      <Columns
+        look="numbered"
+        title="From first goal to *steady growth*"
+        lead="Every business is different, and so is the path it takes."
+        items={HOME_STEPS}
+      />
+
+      <Section ground="band" className="partner">
+        <div className="partner-words">
+          <h3>Partner with an industry expert</h3>
+          <Title>
+            Business can be daunting, whether you are just starting out or have years behind you.
+          </Title>
+          <p className="reply">We&rsquo;ll guide you through it.</p>
+          <p>
+            A new business meets questions it has never had to answer. An established one can
+            outgrow the answers it has always relied on. In both cases, an expert at your side
+            helps you see the situation clearly and choose your next step.
+          </p>
+        </div>
+        <Picture name="join" />
+      </Section>
+
+      <Section ground="paper" className="who">
+        <div>
+          <Title>For the first step, and for *the next one*</Title>
+          <p className="lead">
+            Some businesses begin with an idea. Others have years of experience behind them. Both
+            move forward with a clear goal.
+          </p>
+          <Link to="/who-we-help" className="btn btn--line">
+            See who we help
+          </Link>
+        </div>
+        <div>
+          <Picture name="one" tone="day" />
+          <h3>New businesses</h3>
+          <p>
+            You have an idea and the drive to make it work. We help you learn the fundamentals in a
+            sensible order.
+          </p>
+        </div>
+        <div>
+          <Picture name="four" tone="day" />
+          <h3>Established businesses</h3>
+          <p>
+            You have experience, and a feeling that more is possible. We help you take a fresh look
+            and move past your current limits.
+          </p>
+        </div>
+      </Section>
+
+      <Section className="split closing">
+        <div className="copy">
+          <Title>Let&rsquo;s build a *bigger, stronger* business</Title>
+          <p className="lead">We&rsquo;ll be with you at every step.</p>
+          <Link to="/join" className="btn btn--main">
             Join now
           </Link>
         </div>
-      </section>
+        <Picture name="peak" />
+      </Section>
     </main>
   );
 }

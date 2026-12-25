@@ -2,7 +2,7 @@ export default function TermsPage() {
   return (
     <main className="bg-cream legal-page">
       <div className="legal-inner">
-        <h3 className="legal-title">Terms &amp; Conditions</h3>
+        <h1 className="legal-title">Terms &amp; Conditions</h1>
 
         <p className="legal-updated" style={{ fontSize: '19px', marginBottom: 32 }}>
           Last Updated: 12-01-2026

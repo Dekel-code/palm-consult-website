@@ -1,34 +1,78 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { COMPANY } from '../data/copy';
+import { GUIDES, pathOf } from '../data/guides';
+import { PalmLogo } from './PalmLogo';
+
+const BUILT = __BUILD_YEAR__;
+
+const MAP = [
+  [
+    'Services',
+    [
+      ['/services/training-xalc2', 'Training courses'],
+      ['/services/coaching-npxcw', '24/7 customer care'],
+      ['/how-it-works', 'How it works'],
+    ],
+  ],
+  ['Education', [['/education', 'All five areas'], ...GUIDES.map((g) => [pathOf(g), g.name])]],
+  [
+    'Company',
+    [
+      ['/about', 'About'],
+      ['/who-we-help', 'Who we help'],
+      ['/join', 'Contact'],
+    ],
+  ],
+  [
+    'Legal',
+    [
+      ['/privacy-policy', 'Privacy Policy'],
+      ['/cookie-policy', 'Cookie Policy'],
+      ['/terms-and-conditions', 'Terms & Conditions'],
+    ],
+  ],
+];
 
 export default function Footer() {
+  // The pages are written when the site is built, so the year is checked again in the browser.
+  const [year, setYear] = useState(BUILT);
+  useEffect(() => setYear(new Date().getFullYear()), []);
   return (
-    <footer className="site-footer">
-      <div className="footer-inner">
-        <Link to="/" className="footer-logo-link" aria-label="Palm Consult Home">
-          <img
-            src="/images/logo-color.png"
-            alt="Palm Consult"
-            className="footer-logo"
-          />
-        </Link>
-
-        <p className="footer-tagline">
-          An education adviser who helps organizations identify, assess, grow targets and needs,
-          ensure compliance, and support sound decision-making.
-        </p>
-
-        <h4 className="footer-legal-heading">Legal</h4>
-
-        <div className="footer-legal-links">
-          <Link to="/privacy-policy" className="footer-legal-btn">
-            Privacy Policy
+    <footer className="foot">
+      <div className="wrap">
+        <div className="foot-lead">
+          <Link to="/" aria-label="Palm Consult Home">
+            <PalmLogo />
           </Link>
-          <Link to="/cookie-policy" className="footer-legal-btn">
-            Cookie Policy
-          </Link>
-          <Link to="/terms-and-conditions" className="footer-legal-btn">
-            Terms &amp; Conditions
-          </Link>
+          <p>
+            An education adviser that helps organizations identify and assess their needs, grow
+            toward their targets, ensure compliance and make sound decisions.
+          </p>
+        </div>
+        <nav className="foot-map" aria-label="Site map">
+          {MAP.map(([name, links]) => (
+            <div key={name}>
+              <h2>{name}</h2>
+              <ul>
+                {links.map(([to, label]) => (
+                  <li key={to}>
+                    <Link to={to}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="foot-end">
+          <p>
+            &copy; {year} {COMPANY.name}
+          </p>
+          <p>
+            <a href={`mailto:${COMPANY.email}`} className="link">
+              {COMPANY.email}
+            </a>
+          </p>
         </div>
       </div>
     </footer>
