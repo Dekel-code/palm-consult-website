@@ -1,8 +1,10 @@
-// The block surface: square boards of columns that build a picture, and the slow landscape on the home page.
+// The block pictures: square boards of columns that rise to build a picture.
+// The wave at the top of the home page is separate, see landscape.js.
 import * as THREE from 'three';
 import { N, heights } from './pictures';
 
 const COUNT = N * N;
+const SIZE = 0.25; // width of a block
 const C = (h) => new THREE.Color(h);
 
 // low: the empty board. mid to top: raised blocks, by height. key: the block that matters most.
@@ -52,13 +54,22 @@ function texture(paint) {
   return t;
 }
 
-function setup(canvas, cols, rows, gap) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+let shared;
+// All boards share one renderer, which hands its canvas over after each drawing.
+function studio() {
+  if (shared) return shared;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setClearColor(0, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight('#e6eeff', '#1a2436', 2.1));
   const sun = new THREE.DirectionalLight('#ffffff', 2.3);
   sun.position.set(-8, 12, 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
+  sun.shadow.normalBias = 0.05;
   scene.add(sun);
 
   const top = (joint) =>
@@ -80,26 +91,26 @@ function setup(canvas, cols, rows, gap) {
   });
   const wall = new THREE.MeshLambertMaterial({ map: side });
   const roof = new THREE.MeshLambertMaterial({ map: top('#8d8d8d') });
-  const count = cols * rows;
   const mesh = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(gap, 1, gap).translate(0, 0.5, 0),
+    new THREE.BoxGeometry(SIZE, 1, SIZE).translate(0, 0.5, 0),
     [wall, wall, roof, roof, wall, wall],
-    count
+    COUNT
   );
   mesh.frustumCulled = false;
+  mesh.castShadow = mesh.receiveShadow = true;
   mesh.setColorAt(0, TONES.night.low);
   scene.add(mesh);
 
   const m = mesh.instanceMatrix.array;
   const colours = mesh.instanceColor.array;
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < COUNT; i++) {
     m[i * 16] = m[i * 16 + 10] = m[i * 16 + 15] = 1;
-    m[i * 16 + 12] = ((i % cols) - (cols - 1) / 2) * gap;
-    m[i * 16 + 14] = (Math.floor(i / cols) - (rows - 1) / 2) * gap;
+    m[i * 16 + 12] = ((i % N) - (N - 1) / 2) * SIZE;
+    m[i * 16 + 14] = (Math.floor(i / N) - (N - 1) / 2) * SIZE;
   }
   const c = new THREE.Color();
   // tint 0 to 1 runs from the empty board to the tallest block; shade darkens corners.
-  const put = (i, y, tint, tone, key = 0, shade = 1) => {
+  const put = (i, y, tint, tone, key, shade) => {
     m[i * 16 + 5] = 0.12 + y;
     if (tint < 0.5) c.lerpColors(tone.low, tone.mid, tint * 2);
     else c.lerpColors(tone.mid, tone.top, tint * 2 - 1);
@@ -111,7 +122,11 @@ function setup(canvas, cols, rows, gap) {
     mesh.instanceColor.needsUpdate = true;
     renderer.render(scene, camera);
   };
-  return { renderer, scene, sun, mesh, m, count, put, render, roof, joints: [roof.map, top('#c9c9c9')] };
+  const camera = new THREE.OrthographicCamera();
+  // The graphics card gets ready in the background. Without this the whole page would pause for it.
+  const ready = renderer.compileAsync(scene, camera);
+  shared = { renderer, m, put, render, roof, joints: [roof.map, top('#c9c9c9')], camera, ready, size: '' };
+  return shared;
 }
 
 /* ---------- boards ---------- */
@@ -188,24 +203,6 @@ const FLAT = (like) => ({
 const states = {};
 const picture = (name) => (states[name] ||= state(crisp(heights(name)), PICTURES[name]));
 
-let shared;
-// All boards share one renderer, which hands its canvas over after each drawing.
-function studio() {
-  if (shared) return shared;
-  const s = setup(document.createElement('canvas'), N, N, 0.25);
-  s.renderer.shadowMap.enabled = true;
-  s.renderer.shadowMap.type = THREE.PCFShadowMap;
-  s.sun.castShadow = true;
-  s.sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(s.sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
-  s.sun.shadow.normalBias = 0.05;
-  s.mesh.castShadow = s.mesh.receiveShadow = true;
-  s.camera = new THREE.OrthographicCamera();
-  s.size = '';
-  shared = s;
-  return s;
-}
-
 const mix = (a, b, t) => a + (b - a) * t;
 // How far block i has come. The change sweeps across the board from the near corner.
 const arrived = (i, progress) => {
@@ -271,7 +268,7 @@ const board = (what) => (Array.isArray(what) ? levels(what) : picture(what));
 // A board on the page. It starts flat, builds once it is in view, and moves again only when its content
 // changes. With still set, changes show at once. Throws where WebGL is missing.
 export function createBoard(canvas, first, { tone, still = false } = {}) {
-  studio();
+  const { ready } = studio();
   const colours = TONES[tone || PICTURES[first]?.tone || 'night'];
   const ctx = canvas.getContext('2d');
   let to = board(first);
@@ -279,6 +276,7 @@ export function createBoard(canvas, first, { tone, still = false } = {}) {
   let progress = 0;
   let seen = false;
   let near = false;
+  let gone = false;
   let raf = 0;
   let start = 0;
   let time = 1900;
@@ -309,20 +307,24 @@ export function createBoard(canvas, first, { tone, still = false } = {}) {
   };
   // Draw the flat board shortly before it scrolls into view, and build once a third of it shows.
   const ahead = new IntersectionObserver(
-    ([e]) => {
+    async ([e]) => {
       if (!e.isIntersecting) return;
-      near = true;
       ahead.disconnect();
+      await ready;
+      if (gone) return;
+      near = true;
       if (still) progress = 1;
       paint();
     },
     { rootMargin: '400px 0px' }
   );
   const inView = new IntersectionObserver(
-    ([e]) => {
+    async ([e]) => {
       if (!e.isIntersecting) return;
-      seen = true;
       inView.disconnect();
+      await ready;
+      if (gone) return;
+      seen = true;
       play();
     },
     { threshold: 0.3 }
@@ -357,107 +359,11 @@ export function createBoard(canvas, first, { tone, still = false } = {}) {
       play();
     },
     dispose() {
+      gone = true;
       cancelAnimationFrame(raf);
       ahead.disconnect();
       inView.disconnect();
       resized.disconnect();
     },
-  };
-}
-
-/* ---------- the landscape on the home page ---------- */
-
-// Ground that climbs to a summit on the right. It moves slowly; blocks near the cursor rise and turn green.
-export function createLandscape(canvas, { still = false } = {}) {
-  const cols = 150;
-  const rows = 84;
-  const s = setup(canvas, cols, rows, 0.3);
-  s.scene.fog = new THREE.Fog('#0a101b', 20, 37);
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
-  let raf = 0;
-  let last = 0;
-  let time = 4;
-  let visible = true;
-
-  // The part of the shape that never changes
-  const land = new Float32Array(s.count);
-  const peak = new Float32Array(s.count);
-  const calm = new Float32Array(s.count);
-  for (let i = 0; i < s.count; i++) {
-    const x = s.m[i * 16 + 12];
-    const z = s.m[i * 16 + 14];
-    const d = Math.hypot((x - 6.4) / 8, (z + 4.5) / 6.6);
-    land[i] = 5.3 * clamp(1 - d) ** 1.55;
-    peak[i] = smooth(clamp((0.2 - d) / 0.09));
-    calm[i] = 0.3 + 0.7 * smooth(clamp((x + 8) / 12));
-  }
-
-  const pointer = new THREE.Vector2(9, 9);
-  const ray = new THREE.Raycaster();
-  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.8);
-  const aim = new THREE.Vector3();
-  const spot = new THREE.Vector3();
-  let glow = 0;
-
-  const paint = () => {
-    ray.setFromCamera(pointer, camera);
-    const over = Math.abs(pointer.x) <= 1 && Math.abs(pointer.y) <= 1 && ray.ray.intersectPlane(plane, aim);
-    if (over) spot.lerp(aim, glow < 0.05 ? 1 : 0.08);
-    glow += ((over ? 1 : 0) - glow) * 0.05;
-    for (let i = 0; i < s.count; i++) {
-      const x = s.m[i * 16 + 12];
-      const z = s.m[i * 16 + 14];
-      const swell = 0.62 + 0.36 * Math.sin(x * 0.32 + time * 0.16) * Math.cos(z * 0.42 - time * 0.12) + 0.22 * Math.sin((x - z) * 0.5 + time * 0.2);
-      const y = Math.max(0, swell) + land[i];
-      const near = glow * Math.exp(-((x - spot.x) ** 2 + (z - spot.z) ** 2) / 3.2);
-      const tint = calm[i] * Math.max(0, (y - 0.75) * 0.4 + Math.max(0, swell - 0.8) * 0.6);
-      s.put(i, y + near * 0.55, Math.min(0.95, tint), TONES.night, Math.max(peak[i], near * 0.85));
-    }
-    s.render(camera);
-  };
-  const step = (t) => {
-    raf = requestAnimationFrame(step);
-    if (t - last < 30) return;
-    time += Math.min(0.05, (t - last) / 1000);
-    last = t;
-    paint();
-  };
-  const run = () => {
-    cancelAnimationFrame(raf);
-    if (!still && visible && !document.hidden) raf = requestAnimationFrame(step);
-  };
-  const resize = () => {
-    const w = canvas.clientWidth || 1;
-    const h = canvas.clientHeight || 1;
-    s.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    s.renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    const side = Math.min(5.6, Math.max(0, (1.7 - w / h) * 5)); // narrow screens look towards the summit
-    camera.position.set(1 + side, 7.4, 19.5);
-    camera.lookAt(side, 1.9, 0);
-    camera.updateProjectionMatrix();
-    paint();
-  };
-  const onPointer = (e) => {
-    const r = canvas.getBoundingClientRect();
-    pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
-  };
-  if (!still && window.matchMedia('(hover: hover)').matches) window.addEventListener('pointermove', onPointer, { passive: true });
-  const resized = new ResizeObserver(resize);
-  resized.observe(canvas);
-  const inView = new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    run();
-  });
-  inView.observe(canvas);
-  document.addEventListener('visibilitychange', run);
-
-  return () => {
-    cancelAnimationFrame(raf);
-    resized.disconnect();
-    inView.disconnect();
-    window.removeEventListener('pointermove', onPointer);
-    document.removeEventListener('visibilitychange', run);
-    s.renderer.dispose();
   };
 }
