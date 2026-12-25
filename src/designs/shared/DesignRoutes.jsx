@@ -8,10 +8,11 @@ import { TRAINING, COACHING } from './services';
 
 // The routes and the text-only pages are the same in every design.
 export default function DesignRoutes({ design }) {
-  const { Header, Footer, Home, About, Services, ServiceDetail, joinBackdrop = null } = design;
+  const { Header, Footer, Home, About, Services, ServiceDetail, joinBackdrop = null, Stage } = design;
   return (
     <>
       <ScrollToTop />
+      {Stage && <Stage />}
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
